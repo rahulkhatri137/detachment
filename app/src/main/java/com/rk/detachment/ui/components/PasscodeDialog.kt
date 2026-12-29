@@ -10,6 +10,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,6 +19,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,7 +36,6 @@ import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -52,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -65,16 +67,13 @@ import androidx.compose.ui.window.DialogProperties
 import com.rk.detachment.ui.theme.AmberAccent
 import com.rk.detachment.ui.theme.CyanAccent
 import com.rk.detachment.ui.theme.EmeraldAccent
-import com.rk.detachment.ui.theme.FrostedBackgroundDarker
-import com.rk.detachment.ui.theme.GlassBorderHigh
-import com.rk.detachment.ui.theme.GlassBorderLow
-import com.rk.detachment.ui.theme.GlassBorderMedium
 import com.rk.detachment.ui.theme.GlassSurfaceHigh
-import com.rk.detachment.ui.theme.GlassSurfaceLow
 import com.rk.detachment.ui.theme.GlassSurfaceMedium
+import com.rk.detachment.ui.theme.LiquidGlassDialogBg
 import com.rk.detachment.ui.theme.PurpleDark
 import com.rk.detachment.ui.theme.PurpleLight
 import com.rk.detachment.ui.theme.PurplePrimary
+import com.rk.detachment.ui.theme.PurpleSoft
 import com.rk.detachment.ui.theme.RoseAccent
 import com.rk.detachment.ui.theme.TextPrimary
 import com.rk.detachment.ui.theme.TextSecondary
@@ -109,25 +108,67 @@ fun PasscodeUnlockDialog(
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             contentAlignment = Alignment.Center
         ) {
+            val dialogShape = RoundedCornerShape(32.dp)
+            val innerBevelShape = RoundedCornerShape(31.dp)
+            val stateRimColor = when {
+                isError -> RoseAccent
+                isSuccess -> EmeraldAccent
+                else -> PurpleLight
+            }
+
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .offset { IntOffset(shakeOffset.value.roundToInt(), 0) }
-                    .shadow(32.dp, RoundedCornerShape(32.dp), spotColor = if (isError) RoseAccent else if (isSuccess) EmeraldAccent else PurplePrimary),
-                shape = RoundedCornerShape(32.dp),
-                color = FrostedBackgroundDarker,
-                border = androidx.compose.foundation.BorderStroke(
-                    1.8.dp,
-                    Brush.verticalGradient(
-                        listOf(
-                            if (isError) RoseAccent else if (isSuccess) EmeraldAccent else PurpleLight,
-                            PurpleDark.copy(alpha = 0.6f),
-                            GlassBorderMedium
-                        )
+                    .shadow(32.dp, dialogShape, spotColor = stateRimColor.copy(alpha = 0.55f), ambientColor = Color.Black.copy(alpha = 0.85f)),
+                shape = dialogShape,
+                color = LiquidGlassDialogBg,
+                border = BorderStroke(
+                    1.5.dp,
+                    Brush.linearGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.78f),
+                            stateRimColor.copy(alpha = 0.72f),
+                            CyanAccent.copy(alpha = 0.30f),
+                            stateRimColor.copy(alpha = 0.45f)
+                        ),
+                        start = Offset.Zero,
+                        end = Offset.Infinite
                     )
                 )
             ) {
-                Box(modifier = Modifier.fillMaxWidth()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color.White.copy(alpha = 0.12f),
+                                    Color.Transparent,
+                                    Color.White.copy(alpha = 0.04f)
+                                )
+                            )
+                        )
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .padding(1.dp)
+                            .border(
+                                BorderStroke(
+                                    0.75.dp,
+                                    Brush.verticalGradient(
+                                        listOf(
+                                            Color.White.copy(alpha = 0.28f),
+                                            Color.Transparent,
+                                            Color.White.copy(alpha = 0.08f)
+                                        )
+                                    )
+                                ),
+                                shape = innerBevelShape
+                            )
+                    )
+
                     Box(
                         modifier = Modifier
                             .size(240.dp)
@@ -136,9 +177,9 @@ fun PasscodeUnlockDialog(
                             .background(
                                 Brush.radialGradient(
                                     colors = listOf(
-                                        if (isError) RoseAccent.copy(alpha = 0.25f)
-                                        else if (isSuccess) EmeraldAccent.copy(alpha = 0.25f)
-                                        else PurplePrimary.copy(alpha = 0.35f),
+                                        if (isError) RoseAccent.copy(alpha = 0.28f)
+                                        else if (isSuccess) EmeraldAccent.copy(alpha = 0.28f)
+                                        else PurplePrimary.copy(alpha = 0.32f),
                                         Color.Transparent
                                     )
                                 )
@@ -157,9 +198,21 @@ fun PasscodeUnlockDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = GlassSurfaceLow,
-                                border = androidx.compose.foundation.BorderStroke(1.dp, GlassBorderMedium)
+                                shape = CircleShape,
+                                color = GlassSurfaceMedium,
+                                border = BorderStroke(
+                                    1.dp,
+                                    Brush.linearGradient(
+                                        colors = listOf(
+                                            Color.White.copy(alpha = 0.60f),
+                                            PurpleSoft.copy(alpha = 0.30f),
+                                            CyanAccent.copy(alpha = 0.20f),
+                                            Color.White.copy(alpha = 0.22f)
+                                        ),
+                                        start = Offset.Zero,
+                                        end = Offset.Infinite
+                                    )
+                                )
                             ) {
                                 Row(
                                     modifier = Modifier.padding(4.dp),
@@ -168,24 +221,13 @@ fun PasscodeUnlockDialog(
                                 ) {
                                     durationOptions.forEach { mins ->
                                         val isSelected = selectedMinutes == mins
-                                        Box(
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(10.dp))
-                                                .then(
-                                                    if (isSelected) {
-                                                        Modifier.background(
-                                                            Brush.horizontalGradient(
-                                                                listOf(PurplePrimary, CyanAccent)
-                                                            )
-                                                        )
-                                                    } else {
-                                                        Modifier.background(Color.Transparent)
-                                                    }
-                                                )
-                                                .clickable { selectedMinutes = mins }
-                                                .padding(horizontal = 10.dp, vertical = 6.dp)
-                                                .testTag("pin_duration_${mins}m"),
-                                            contentAlignment = Alignment.Center
+                                        LiquidGlassToggle(
+                                            selected = isSelected,
+                                            onClick = { selectedMinutes = mins },
+                                            accentColor = PurplePrimary,
+                                            shape = CircleShape,
+                                            contentPadding = PaddingValues(horizontal = 11.dp, vertical = 7.dp),
+                                            modifier = Modifier.testTag("pin_duration_${mins}m")
                                         ) {
                                             Text(
                                                 text = "${mins}m",
@@ -200,19 +242,40 @@ fun PasscodeUnlockDialog(
 
                             IconButton(
                                 onClick = onDismiss,
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(CircleShape)
-                                    .background(GlassSurfaceMedium)
-                                    .border(1.dp, GlassBorderLow, CircleShape)
-                                    .testTag("close_passcode_dialog")
+                                modifier = Modifier.testTag("close_passcode_dialog")
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Close",
-                                    tint = TextSecondary,
-                                    modifier = Modifier.size(18.dp)
-                                )
+                                Box(
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            Brush.verticalGradient(
+                                                listOf(
+                                                    Color.White.copy(alpha = 0.16f),
+                                                    GlassSurfaceMedium
+                                                )
+                                            )
+                                        )
+                                        .border(
+                                            1.dp,
+                                            Brush.linearGradient(
+                                                listOf(
+                                                    Color.White.copy(alpha = 0.65f),
+                                                    PurpleSoft.copy(alpha = 0.25f),
+                                                    Color.White.copy(alpha = 0.16f)
+                                                )
+                                            ),
+                                            CircleShape
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = "Close",
+                                        tint = TextPrimary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
                             }
                         }
 
@@ -441,53 +504,72 @@ fun KeypadButton(
     val backgroundBrush = when {
         isDel -> if (isPressed) {
             Brush.verticalGradient(
-                listOf(RoseAccent.copy(alpha = 0.35f), RoseAccent.copy(alpha = 0.18f))
+                listOf(RoseAccent.copy(alpha = 0.36f), RoseAccent.copy(alpha = 0.16f))
             )
         } else {
             Brush.verticalGradient(
-                listOf(RoseAccent.copy(alpha = 0.18f), RoseAccent.copy(alpha = 0.06f))
+                listOf(Color.White.copy(alpha = 0.08f), RoseAccent.copy(alpha = 0.18f), RoseAccent.copy(alpha = 0.07f))
             )
         }
         isClear -> if (isPressed) {
             Brush.verticalGradient(
-                listOf(AmberAccent.copy(alpha = 0.35f), AmberAccent.copy(alpha = 0.18f))
+                listOf(AmberAccent.copy(alpha = 0.36f), AmberAccent.copy(alpha = 0.16f))
             )
         } else {
             Brush.verticalGradient(
-                listOf(AmberAccent.copy(alpha = 0.18f), AmberAccent.copy(alpha = 0.06f))
+                listOf(Color.White.copy(alpha = 0.08f), AmberAccent.copy(alpha = 0.18f), AmberAccent.copy(alpha = 0.07f))
             )
         }
         isPressed -> Brush.verticalGradient(
-            listOf(PurplePrimary.copy(alpha = 0.45f), CyanAccent.copy(alpha = 0.25f))
+            listOf(Color.White.copy(alpha = 0.24f), PurplePrimary.copy(alpha = 0.45f), CyanAccent.copy(alpha = 0.28f))
         )
         else -> Brush.verticalGradient(
             listOf(
-                Color.White.copy(alpha = 0.16f),
+                Color.White.copy(alpha = 0.20f),
                 GlassSurfaceHigh,
-                Color.White.copy(alpha = 0.04f)
+                Color.White.copy(alpha = 0.03f),
+                Color.White.copy(alpha = 0.10f)
             )
         )
     }
 
     val borderBrush = when {
-        isDel -> Brush.verticalGradient(
-            listOf(
-                RoseAccent.copy(alpha = if (isPressed) 0.90f else 0.65f),
-                RoseAccent.copy(alpha = if (isPressed) 0.50f else 0.25f)
-            )
+        isDel -> Brush.linearGradient(
+            colors = listOf(
+                Color.White.copy(alpha = if (isPressed) 0.85f else 0.55f),
+                RoseAccent.copy(alpha = if (isPressed) 0.95f else 0.72f),
+                RoseAccent.copy(alpha = if (isPressed) 0.55f else 0.30f)
+            ),
+            start = Offset.Zero,
+            end = Offset.Infinite
         )
-        isClear -> Brush.verticalGradient(
-            listOf(
-                AmberAccent.copy(alpha = if (isPressed) 0.90f else 0.65f),
-                AmberAccent.copy(alpha = if (isPressed) 0.50f else 0.25f)
-            )
+        isClear -> Brush.linearGradient(
+            colors = listOf(
+                Color.White.copy(alpha = if (isPressed) 0.85f else 0.55f),
+                AmberAccent.copy(alpha = if (isPressed) 0.95f else 0.72f),
+                AmberAccent.copy(alpha = if (isPressed) 0.55f else 0.30f)
+            ),
+            start = Offset.Zero,
+            end = Offset.Infinite
         )
-        else -> Brush.verticalGradient(
-            listOf(
-                Color.White.copy(alpha = if (isPressed) 0.90f else 0.65f),
-                GlassBorderHigh,
-                Color.White.copy(alpha = if (isPressed) 0.40f else 0.15f)
-            )
+        isPressed -> Brush.linearGradient(
+            colors = listOf(
+                Color.White.copy(alpha = 0.95f),
+                CyanAccent.copy(alpha = 0.70f),
+                PurpleLight.copy(alpha = 0.65f)
+            ),
+            start = Offset.Zero,
+            end = Offset.Infinite
+        )
+        else -> Brush.linearGradient(
+            colors = listOf(
+                Color.White.copy(alpha = 0.82f),
+                PurpleSoft.copy(alpha = 0.38f),
+                CyanAccent.copy(alpha = 0.25f),
+                Color.White.copy(alpha = 0.48f)
+            ),
+            start = Offset.Zero,
+            end = Offset.Infinite
         )
     }
 
@@ -498,10 +580,23 @@ fun KeypadButton(
         else -> TextPrimary
     }
 
+    val shadowTint = when {
+        isDel -> RoseAccent.copy(alpha = 0.35f)
+        isClear -> AmberAccent.copy(alpha = 0.35f)
+        isPressed -> CyanAccent.copy(alpha = 0.45f)
+        else -> Color.Black.copy(alpha = 0.45f)
+    }
+
     Surface(
         modifier = Modifier
             .size(80.dp)
             .scale(scale)
+            .shadow(
+                elevation = if (isPressed) 4.dp else 10.dp,
+                shape = CircleShape,
+                spotColor = shadowTint,
+                ambientColor = Color.Black.copy(alpha = 0.35f)
+            )
             .clip(CircleShape)
             .clickable(
                 interactionSource = interactionSource,
@@ -511,7 +606,7 @@ fun KeypadButton(
             .testTag("keypad_btn_$label"),
         shape = CircleShape,
         color = Color.Transparent,
-        border = androidx.compose.foundation.BorderStroke(1.5.dp, borderBrush)
+        border = BorderStroke(1.3.dp, borderBrush)
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -522,13 +617,27 @@ fun KeypadButton(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .padding(1.dp)
+                    .border(
+                        BorderStroke(
+                            0.75.dp,
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color.White.copy(alpha = if (isPressed) 0.45f else 0.30f),
+                                    Color.Transparent,
+                                    Color.White.copy(alpha = 0.12f)
+                                )
+                            )
+                        ),
+                        shape = CircleShape
+                    )
                     .background(
-                        Brush.radialGradient(
+                        Brush.verticalGradient(
                             colors = listOf(
-                                Color.White.copy(alpha = if (isPressed) 0.22f else 0.09f),
+                                Color.White.copy(alpha = if (isPressed) 0.28f else 0.18f),
                                 Color.Transparent
                             ),
-                            radius = 120f
+                            endY = 95f
                         )
                     )
             )

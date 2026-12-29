@@ -40,8 +40,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -53,8 +51,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -81,6 +77,7 @@ import com.rk.detachment.ui.components.FrostedGlassCard
 import com.rk.detachment.ui.components.LiquidGlassAlertDialog
 import com.rk.detachment.ui.components.LiquidGlassDialogButton
 import com.rk.detachment.ui.components.LiquidGlassSwitch
+import com.rk.detachment.ui.components.LiquidGlassToggle
 import com.rk.detachment.ui.components.PasscodeUnlockDialog
 import com.rk.detachment.ui.components.RadialGlassBackground
 import com.rk.detachment.ui.theme.AmberAccent
@@ -260,13 +257,13 @@ fun AppLimitsScreen(
                                 )
                             }
                             Spacer(modifier = Modifier.width(8.dp))
-                            Button(
+                            LiquidGlassDialogButton(
                                 onClick = onOpenUsageSettings,
+                                accentColor = AmberAccent,
                                 shape = RoundedCornerShape(10.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = AmberAccent),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                             ) {
-                                Text("Grant", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text("Grant", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -530,19 +527,15 @@ fun AppLimitsScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     item(key = "edit_categories_chip") {
-                        Surface(
+                        LiquidGlassToggle(
+                            selected = true,
+                            onClick = { showEditCategoriesDialog = true },
+                            accentColor = EmeraldAccent,
                             shape = RoundedCornerShape(12.dp),
-                            color = EmeraldAccent.copy(alpha = 0.18f),
-                            border = androidx.compose.foundation.BorderStroke(
-                                1.dp,
-                                EmeraldAccent.copy(alpha = 0.55f)
-                            ),
-                            modifier = Modifier
-                                .clickable { showEditCategoriesDialog = true }
-                                .testTag("edit_categories_chip")
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp),
+                            modifier = Modifier.testTag("edit_categories_chip")
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
@@ -554,7 +547,7 @@ fun AppLimitsScreen(
                                 )
                                 Text(
                                     text = "Edit Categories",
-                                    color = EmeraldAccent,
+                                    color = Color.White,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -564,21 +557,18 @@ fun AppLimitsScreen(
 
                     items(categories, key = { it }) { cat ->
                         val isSelected = selectedCategory == cat
-                        Surface(
+                        LiquidGlassToggle(
+                            selected = isSelected,
+                            onClick = { selectedCategory = cat },
+                            accentColor = PurplePrimary,
                             shape = RoundedCornerShape(12.dp),
-                            color = if (isSelected) PurplePrimary else GlassSurfaceLow,
-                            border = androidx.compose.foundation.BorderStroke(
-                                1.dp,
-                                if (isSelected) PurplePrimary else GlassBorderLow
-                            ),
-                            modifier = Modifier.clickable { selectedCategory = cat }
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp)
                         ) {
                             Text(
                                 text = cat,
                                 color = if (isSelected) Color.White else TextPrimary,
                                 fontSize = 12.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                             )
                         }
                     }
@@ -893,65 +883,63 @@ fun AppLimitsScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             quickPresets.take(6).forEach { min ->
-                                Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = if (currentLimit == min) PurplePrimary else Color(0x22FFFFFF),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clickable { currentLimit = min }
+                                val isPresetSelected = currentLimit == min
+                                LiquidGlassToggle(
+                                    selected = isPresetSelected,
+                                    onClick = { currentLimit = min },
+                                    accentColor = PurplePrimary,
+                                    shape = RoundedCornerShape(10.dp),
+                                    contentPadding = PaddingValues(vertical = 7.dp, horizontal = 2.dp),
+                                    modifier = Modifier.weight(1f)
                                 ) {
-                                    Box(
-                                        modifier = Modifier.padding(vertical = 6.dp, horizontal = 2.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = if (min == 0) "Off" else "${min}m",
-                                            color = if (currentLimit == min) Color.White else TextPrimary,
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
-                                    }
+                                    Text(
+                                        text = if (min == 0) "Off" else "${min}m",
+                                        color = if (isPresetSelected) Color.White else TextPrimary,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
                                 }
                             }
                         }
 
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(if (isHardMode) RoseAccent.copy(alpha = 0.12f) else GlassSurfaceMedium)
-                                .border(
-                                    1.dp,
-                                    if (isHardMode) RoseAccent.copy(alpha = 0.45f) else GlassBorderLow,
-                                    RoundedCornerShape(12.dp)
-                                )
-                                .padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                        LiquidGlassToggle(
+                            selected = isHardMode,
+                            onClick = { isHardMode = !isHardMode },
+                            accentColor = RoseAccent,
+                            shape = RoundedCornerShape(14.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                            contentAlignment = Alignment.CenterStart,
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                                Text(
-                                    text = "Hard mode",
-                                    color = if (isHardMode) RoseAccent else TextPrimary,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 14.sp
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = "No unlocks allowed",
-                                    color = TextSecondary,
-                                    fontSize = 12.sp,
-                                    lineHeight = 16.sp
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                                    Text(
+                                        text = "Hard mode",
+                                        color = if (isHardMode) Color.White else TextPrimary,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 14.sp
+                                    )
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = "No unlocks allowed",
+                                        color = TextSecondary,
+                                        fontSize = 12.sp,
+                                        lineHeight = 16.sp
+                                    )
+                                }
+                                LiquidGlassSwitch(
+                                    checked = isHardMode,
+                                    onCheckedChange = { isHardMode = it },
+                                    activeColor = RoseAccent,
+                                    testTag = "hard_mode_switch"
                                 )
                             }
-                            LiquidGlassSwitch(
-                                checked = isHardMode,
-                                onCheckedChange = { isHardMode = it },
-                                activeColor = RoseAccent,
-                                testTag = "hard_mode_switch"
-                            )
                         }
                     }
                 },
@@ -1060,10 +1048,13 @@ fun AppLimitsScreen(
                                 visualTransformation = PasswordVisualTransformation(),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                                 singleLine = true,
+                                shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("current_pin_input"),
                                 colors = OutlinedTextFieldDefaults.colors(
+                                    focusedContainerColor = GlassSurfaceMedium,
+                                    unfocusedContainerColor = GlassSurfaceLow,
                                     focusedBorderColor = PurpleLight,
                                     unfocusedBorderColor = GlassBorderMedium,
                                     focusedTextColor = TextPrimary,
@@ -1071,20 +1062,17 @@ fun AppLimitsScreen(
                                 )
                             )
                         } else {
-                            Surface(
+                            LiquidGlassToggle(
+                                selected = appAuthToggle,
+                                onClick = { appAuthToggle = !appAuthToggle },
+                                accentColor = PurplePrimary,
                                 shape = RoundedCornerShape(14.dp),
-                                color = Color.White.copy(alpha = 0.05f),
-                                border = androidx.compose.foundation.BorderStroke(
-                                    1.dp,
-                                    if (appAuthToggle) PurpleLight.copy(alpha = 0.5f) else GlassBorderMedium
-                                ),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                                contentAlignment = Alignment.CenterStart,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable { appAuthToggle = !appAuthToggle }
-                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
@@ -1092,12 +1080,12 @@ fun AppLimitsScreen(
                                         verticalAlignment = Alignment.CenterVertically,
                                         modifier = Modifier.weight(1f)
                                     ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(34.dp)
-                                                .clip(CircleShape)
-                                                .background(if (appAuthToggle) PurplePrimary.copy(alpha = 0.35f) else GlassSurfaceLow),
-                                            contentAlignment = Alignment.Center
+                                        LiquidGlassToggle(
+                                            selected = appAuthToggle,
+                                            onClick = null,
+                                            accentColor = PurplePrimary,
+                                            shape = CircleShape,
+                                            modifier = Modifier.size(34.dp)
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Shield,
@@ -1140,39 +1128,28 @@ fun AppLimitsScreen(
                             )
 
                             Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = GlassSurfaceLow,
-                                border = androidx.compose.foundation.BorderStroke(1.dp, GlassBorderMedium)
+                                shape = CircleShape,
+                                color = GlassSurfaceMedium,
+                                border = BorderStroke(1.dp, GlassBorderMedium)
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(3.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                    modifier = Modifier.padding(4.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     listOf(4, 6).forEach { length ->
                                         val isSelected = selectedPinLength == length
-                                        Box(
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(9.dp))
-                                                .then(
-                                                    if (isSelected) {
-                                                        Modifier.background(
-                                                            Brush.horizontalGradient(
-                                                                listOf(PurplePrimary, CyanAccent)
-                                                            )
-                                                        )
-                                                    } else {
-                                                        Modifier.background(Color.Transparent)
-                                                    }
-                                                )
-                                                .clickable {
-                                                    selectedPinLength = length
-                                                    newPinInput = ""
-                                                    confirmPinInput = ""
-                                                    errorMessage = null
-                                                }
-                                                .padding(horizontal = 14.dp, vertical = 6.dp)
-                                                .testTag("pin_length_${length}_opt"),
-                                            contentAlignment = Alignment.Center
+                                        LiquidGlassToggle(
+                                            selected = isSelected,
+                                            onClick = {
+                                                selectedPinLength = length
+                                                newPinInput = ""
+                                                confirmPinInput = ""
+                                                errorMessage = null
+                                            },
+                                            accentColor = PurplePrimary,
+                                            shape = CircleShape,
+                                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                            modifier = Modifier.testTag("pin_length_${length}_opt")
                                         ) {
                                             Text(
                                                 text = "$length Digits",
@@ -1197,10 +1174,13 @@ fun AppLimitsScreen(
                                 visualTransformation = PasswordVisualTransformation(),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                                 singleLine = true,
+                                shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("new_pin_input"),
                                 colors = OutlinedTextFieldDefaults.colors(
+                                    focusedContainerColor = GlassSurfaceMedium,
+                                    unfocusedContainerColor = GlassSurfaceLow,
                                     focusedBorderColor = PurpleLight,
                                     unfocusedBorderColor = GlassBorderMedium,
                                     focusedTextColor = TextPrimary,
@@ -1220,10 +1200,13 @@ fun AppLimitsScreen(
                                 visualTransformation = PasswordVisualTransformation(),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                                 singleLine = true,
+                                shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("confirm_pin_input"),
                                 colors = OutlinedTextFieldDefaults.colors(
+                                    focusedContainerColor = GlassSurfaceMedium,
+                                    unfocusedContainerColor = GlassSurfaceLow,
                                     focusedBorderColor = PurpleLight,
                                     unfocusedBorderColor = GlassBorderMedium,
                                     focusedTextColor = TextPrimary,

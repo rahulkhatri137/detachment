@@ -34,16 +34,11 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
@@ -67,11 +62,12 @@ import com.rk.detachment.ui.components.FrostedBadge
 import com.rk.detachment.ui.components.FrostedGlassCard
 import com.rk.detachment.ui.components.LiquidGlassAlertDialog
 import com.rk.detachment.ui.components.LiquidGlassDialogButton
+import com.rk.detachment.ui.components.LiquidGlassRadioIndicator
 import com.rk.detachment.ui.components.LiquidGlassSwitch
+import com.rk.detachment.ui.components.LiquidGlassToggle
 import com.rk.detachment.ui.components.RadialGlassBackground
 import com.rk.detachment.ui.theme.EmeraldAccent
 import com.rk.detachment.ui.theme.AmberAccent
-import com.rk.detachment.ui.theme.FrostedBackgroundDarker
 import com.rk.detachment.ui.theme.GlassBorderMedium
 import com.rk.detachment.ui.theme.GlassSurfaceHigh
 import com.rk.detachment.ui.theme.GlassSurfaceLow
@@ -175,12 +171,12 @@ fun SchedulesScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(42.dp)
-                                        .clip(CircleShape)
-                                        .background(if (activeCount > 0) PurplePrimary else GlassSurfaceMedium),
-                                    contentAlignment = Alignment.Center
+                                LiquidGlassToggle(
+                                    selected = activeCount > 0,
+                                    onClick = null,
+                                    accentColor = PurplePrimary,
+                                    shape = CircleShape,
+                                    modifier = Modifier.size(42.dp)
                                 ) {
                                     Icon(
                                         imageVector = if (activeCount > 0) Icons.Default.Lock else Icons.Default.Schedule,
@@ -331,24 +327,16 @@ fun SchedulesScreen(
                                     val days = listOf("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
                                     days.forEach { d ->
                                         val isDayActive = rule.activeDays.contains("ALL") || rule.activeDays.contains(d)
-                                        Box(
-                                            modifier = Modifier
-                                                .size(26.dp)
-                                                .clip(CircleShape)
-                                                .background(
-                                                    if (isDayActive) PurplePrimary.copy(alpha = 0.3f)
-                                                    else Color(0x22FFFFFF)
-                                                )
-                                                .border(
-                                                    1.dp,
-                                                    if (isDayActive) PurpleLight else Color.Transparent,
-                                                    CircleShape
-                                                ),
-                                            contentAlignment = Alignment.Center
+                                        LiquidGlassToggle(
+                                            selected = isDayActive,
+                                            onClick = null,
+                                            accentColor = PurplePrimary,
+                                            shape = CircleShape,
+                                            modifier = Modifier.size(26.dp)
                                         ) {
                                             Text(
                                                 text = d.take(1),
-                                                color = if (isDayActive) TextPrimary else TextSecondary.copy(alpha = 0.5f),
+                                                color = if (isDayActive) TextPrimary else TextSecondary.copy(alpha = 0.55f),
                                                 fontSize = 10.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
@@ -370,14 +358,12 @@ fun SchedulesScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 IconButton(
-                                    onClick = { editingRule = rule },
-                                    modifier = Modifier.size(32.dp)
+                                    onClick = { editingRule = rule }
                                 ) {
                                     Icon(Icons.Default.Edit, contentDescription = "Edit", tint = TextSecondary, modifier = Modifier.size(18.dp))
                                 }
                                 IconButton(
-                                    onClick = { onDeleteRule(rule) },
-                                    modifier = Modifier.size(32.dp)
+                                    onClick = { onDeleteRule(rule) }
                                 ) {
                                     Icon(Icons.Default.Delete, contentDescription = "Delete", tint = RoseAccent.copy(alpha = 0.8f), modifier = Modifier.size(18.dp))
                                 }
@@ -387,18 +373,23 @@ fun SchedulesScreen(
                 }
             }
 
-            FloatingActionButton(
+            LiquidGlassToggle(
+                selected = true,
                 onClick = { showAddDialog = true },
+                accentColor = PurplePrimary,
+                shape = RoundedCornerShape(18.dp),
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(
-                        end = 24.dp,
-                        bottom = 80.dp)
-                    .testTag("add_schedule_fab"),
-                containerColor = PurplePrimary,
-                contentColor = Color.White
+                    .padding(end = 24.dp, bottom = 80.dp)
+                    .size(56.dp)
+                    .testTag("add_schedule_fab")
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Add Schedule")
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "Add Schedule",
+                    tint = Color.White,
+                    modifier = Modifier.size(26.dp)
+                )
             }
         }
 
@@ -453,7 +444,10 @@ fun SchedulesScreen(
                             onValueChange = { title = it },
                             label = { Text("Schedule Name", color = TextSecondary) },
                             singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
                             colors = OutlinedTextFieldDefaults.colors(
+                                focusedContainerColor = GlassSurfaceMedium,
+                                unfocusedContainerColor = GlassSurfaceLow,
                                 focusedBorderColor = PurpleLight,
                                 unfocusedBorderColor = GlassBorderMedium,
                                 focusedTextColor = TextPrimary,
@@ -468,17 +462,19 @@ fun SchedulesScreen(
                         ) {
                             listOf("STUDY", "SLEEP", "WORK").forEach { t ->
                                 val isSelected = type == t
-                                Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = if (isSelected) PurplePrimary else Color(0x22FFFFFF),
-                                    modifier = Modifier.clickable { type = t }
+                                LiquidGlassToggle(
+                                    selected = isSelected,
+                                    onClick = { type = t },
+                                    accentColor = PurplePrimary,
+                                    shape = RoundedCornerShape(12.dp),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                                    modifier = Modifier.weight(1f)
                                 ) {
                                     Text(
                                         text = t,
                                         color = if (isSelected) Color.White else TextSecondary,
                                         fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                        fontWeight = FontWeight.Bold
                                     )
                                 }
                             }
@@ -501,34 +497,31 @@ fun SchedulesScreen(
                                 allWeekDays.forEachIndexed { index, day ->
                                     val isSelected = day in selectedDays
                                     Box(
-                                        modifier = Modifier
-                                            .size(34.dp)
-                                            .clip(CircleShape)
-                                            .background(
-                                                if (isSelected) PurplePrimary
-                                                else Color(0x1AFFFFFF)
-                                            )
-                                            .border(
-                                                1.dp,
-                                                if (isSelected) PurpleLight else GlassBorderMedium,
-                                                CircleShape
-                                            )
-                                            .clickable {
+                                        modifier = Modifier.weight(1f),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        LiquidGlassToggle(
+                                            selected = isSelected,
+                                            onClick = {
                                                 selectedDays = if (isSelected) {
                                                     if (selectedDays.size > 1) selectedDays - day else selectedDays
                                                 } else {
                                                     selectedDays + day
                                                 }
-                                            }
-                                            .testTag("schedule_day_selector_$day"),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = dayLetters[index],
-                                            color = if (isSelected) Color.White else TextSecondary,
-                                            fontSize = 12.sp,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                                        )
+                                            },
+                                            accentColor = PurplePrimary,
+                                            shape = CircleShape,
+                                            modifier = Modifier
+                                                .size(36.dp)
+                                                .testTag("schedule_day_selector_$day")
+                                        ) {
+                                            Text(
+                                                text = dayLetters[index],
+                                                color = if (isSelected) Color.White else TextSecondary,
+                                                fontSize = 12.sp,
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -548,18 +541,18 @@ fun SchedulesScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = PurplePrimary.copy(alpha = 0.15f),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, PurpleLight.copy(alpha = 0.5f)),
+                                LiquidGlassToggle(
+                                    selected = true,
+                                    onClick = { showStartTimePicker = true },
+                                    accentColor = PurplePrimary,
+                                    shape = RoundedCornerShape(14.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 9.dp),
+                                    contentAlignment = Alignment.CenterStart,
                                     modifier = Modifier
                                         .weight(1f)
-                                        .clickable { showStartTimePicker = true }
                                         .testTag("schedule_start_time_card")
                                 ) {
-                                    Column(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
-                                    ) {
+                                    Column(modifier = Modifier.fillMaxWidth()) {
                                         Row(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -567,14 +560,14 @@ fun SchedulesScreen(
                                         ) {
                                             Text(
                                                 text = "START",
-                                                color = PurpleLight,
+                                                color = PurpleSoft,
                                                 fontSize = 10.5.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
                                             Icon(
                                                 imageVector = Icons.Default.AccessTime,
                                                 contentDescription = "Change Start Time",
-                                                tint = PurpleLight,
+                                                tint = PurpleSoft,
                                                 modifier = Modifier.size(14.dp)
                                             )
                                         }
@@ -595,18 +588,18 @@ fun SchedulesScreen(
 
                                 Text("→", color = TextSecondary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
 
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = PurpleSoft.copy(alpha = 0.15f),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, PurpleSoft.copy(alpha = 0.5f)),
+                                LiquidGlassToggle(
+                                    selected = true,
+                                    onClick = { showEndTimePicker = true },
+                                    accentColor = PurpleLight,
+                                    shape = RoundedCornerShape(14.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 9.dp),
+                                    contentAlignment = Alignment.CenterStart,
                                     modifier = Modifier
                                         .weight(1f)
-                                        .clickable { showEndTimePicker = true }
                                         .testTag("schedule_end_time_card")
                                 ) {
-                                    Column(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
-                                    ) {
+                                    Column(modifier = Modifier.fillMaxWidth()) {
                                         Row(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -642,7 +635,7 @@ fun SchedulesScreen(
                             }
                         }
 
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
                                 text = "Apps to Lock:",
                                 color = TextSecondary,
@@ -650,43 +643,38 @@ fun SchedulesScreen(
                                 lineHeight = 16.sp,
                                 fontWeight = FontWeight.Medium
                             )
-                            
+
                             Column(
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = if (blockedTarget == "DISTRACTING") PurplePrimary.copy(alpha = 0.15f) else Color(0x0DFFFFFF),
-                                    border = androidx.compose.foundation.BorderStroke(
-                                        1.dp,
-                                        if (blockedTarget == "DISTRACTING") PurpleLight.copy(alpha = 0.4f) else Color.Transparent
-                                    ),
+                                val isDistractingSelected = blockedTarget == "DISTRACTING"
+                                LiquidGlassToggle(
+                                    selected = isDistractingSelected,
+                                    onClick = { blockedTarget = "DISTRACTING" },
+                                    accentColor = PurplePrimary,
+                                    shape = RoundedCornerShape(14.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                                    contentAlignment = Alignment.CenterStart,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clickable { blockedTarget = "DISTRACTING" }
                                         .testTag("target_distracting_row")
                                 ) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                        modifier = Modifier.fillMaxWidth()
                                     ) {
-                                        RadioButton(
-                                            selected = blockedTarget == "DISTRACTING",
-                                            onClick = { blockedTarget = "DISTRACTING" },
-                                            colors = RadioButtonDefaults.colors(
-                                                selectedColor = PurpleLight,
-                                                unselectedColor = TextSecondary
-                                            ),
-                                            modifier = Modifier.size(24.dp)
+                                        LiquidGlassRadioIndicator(
+                                            selected = isDistractingSelected,
+                                            accentColor = PurpleLight
                                         )
-                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Spacer(modifier = Modifier.width(10.dp))
                                         Column {
                                             Text(
                                                 text = "Distracting apps only",
-                                                color = TextPrimary,
+                                                color = if (isDistractingSelected) Color.White else TextPrimary,
                                                 fontSize = 13.sp,
-                                                fontWeight = if (blockedTarget == "DISTRACTING") FontWeight.SemiBold else FontWeight.Normal
+                                                fontWeight = if (isDistractingSelected) FontWeight.SemiBold else FontWeight.Normal
                                             )
                                             Text(
                                                 text = "Locks apps marked as Distracting",
@@ -698,38 +686,33 @@ fun SchedulesScreen(
                                     }
                                 }
 
-                                Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = if (blockedTarget == "ALL_NON_ESSENTIAL") PurplePrimary.copy(alpha = 0.15f) else Color(0x0DFFFFFF),
-                                    border = androidx.compose.foundation.BorderStroke(
-                                        1.dp,
-                                        if (blockedTarget == "ALL_NON_ESSENTIAL") PurpleLight.copy(alpha = 0.4f) else Color.Transparent
-                                    ),
+                                val isNonEssentialSelected = blockedTarget == "ALL_NON_ESSENTIAL"
+                                LiquidGlassToggle(
+                                    selected = isNonEssentialSelected,
+                                    onClick = { blockedTarget = "ALL_NON_ESSENTIAL" },
+                                    accentColor = PurplePrimary,
+                                    shape = RoundedCornerShape(14.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                                    contentAlignment = Alignment.CenterStart,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clickable { blockedTarget = "ALL_NON_ESSENTIAL" }
                                         .testTag("target_non_essential_row")
                                 ) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                        modifier = Modifier.fillMaxWidth()
                                     ) {
-                                        RadioButton(
-                                            selected = blockedTarget == "ALL_NON_ESSENTIAL",
-                                            onClick = { blockedTarget = "ALL_NON_ESSENTIAL" },
-                                            colors = RadioButtonDefaults.colors(
-                                                selectedColor = PurplePrimary,
-                                                unselectedColor = TextSecondary
-                                            ),
-                                            modifier = Modifier.size(24.dp)
+                                        LiquidGlassRadioIndicator(
+                                            selected = isNonEssentialSelected,
+                                            accentColor = PurpleLight
                                         )
-                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Spacer(modifier = Modifier.width(10.dp))
                                         Column {
                                             Text(
                                                 text = "All non-essential apps",
-                                                color = TextPrimary,
+                                                color = if (isNonEssentialSelected) Color.White else TextPrimary,
                                                 fontSize = 13.sp,
-                                                fontWeight = if (blockedTarget == "ALL_NON_ESSENTIAL") FontWeight.SemiBold else FontWeight.Normal
+                                                fontWeight = if (isNonEssentialSelected) FontWeight.SemiBold else FontWeight.Normal
                                             )
                                             Text(
                                                 text = "Locks all apps except Essential whitelist",
@@ -865,19 +848,19 @@ private fun RoundClockTimePickerDialog(
                 TimePicker(
                     state = timePickerState,
                     colors = TimePickerDefaults.colors(
-                        clockDialColor = GlassSurfaceHigh,
+                        clockDialColor = GlassSurfaceMedium,
                         clockDialSelectedContentColor = Color.White,
                         clockDialUnselectedContentColor = TextPrimary,
                         selectorColor = PurplePrimary,
                         containerColor = Color.Transparent,
-                        periodSelectorBorderColor = PurpleLight.copy(alpha = 0.5f),
-                        periodSelectorSelectedContainerColor = PurplePrimary,
-                        periodSelectorUnselectedContainerColor = GlassSurfaceMedium,
+                        periodSelectorBorderColor = PurpleLight.copy(alpha = 0.50f),
+                        periodSelectorSelectedContainerColor = PurplePrimary.copy(alpha = 0.55f),
+                        periodSelectorUnselectedContainerColor = GlassSurfaceLow,
                         periodSelectorSelectedContentColor = Color.White,
                         periodSelectorUnselectedContentColor = TextSecondary,
-                        timeSelectorSelectedContainerColor = PurplePrimary.copy(alpha = 0.35f),
-                        timeSelectorUnselectedContainerColor = GlassSurfaceMedium,
-                        timeSelectorSelectedContentColor = PurpleLight,
+                        timeSelectorSelectedContainerColor = PurplePrimary.copy(alpha = 0.42f),
+                        timeSelectorUnselectedContainerColor = GlassSurfaceLow,
+                        timeSelectorSelectedContentColor = Color.White,
                         timeSelectorUnselectedContentColor = TextPrimary
                     )
                 )

@@ -13,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,6 +49,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -57,18 +60,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import com.rk.detachment.data.model.ImportSummary
-import com.rk.detachment.ui.components.LiquidGlassAlertDialog
 import com.rk.detachment.ui.theme.CyanAccent
 import com.rk.detachment.ui.theme.EmeraldAccent
-import com.rk.detachment.ui.theme.FrostedBackgroundDarker
-import com.rk.detachment.ui.theme.GlassBorderHigh
 import com.rk.detachment.ui.theme.GlassBorderLow
-import com.rk.detachment.ui.theme.GlassBorderMedium
 import com.rk.detachment.ui.theme.GlassSurfaceHigh
-import com.rk.detachment.ui.theme.GlassSurfaceLow
 import com.rk.detachment.ui.theme.GlassSurfaceMedium
 import com.rk.detachment.ui.theme.PurpleLight
 import com.rk.detachment.ui.theme.PurplePrimary
+import com.rk.detachment.ui.theme.PurpleSoft
 import com.rk.detachment.ui.theme.RoseAccent
 import com.rk.detachment.ui.theme.TextMuted
 import com.rk.detachment.ui.theme.TextPrimary
@@ -168,15 +167,40 @@ fun SettingsBackupDialog(
                     )
                 }
                 IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.size(32.dp)
+                    onClick = onDismiss
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
-                        tint = TextSecondary,
-                        modifier = Modifier.size(18.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(
+                                        Color.White.copy(alpha = 0.16f),
+                                        GlassSurfaceMedium
+                                    )
+                                )
+                            )
+                            .border(
+                                1.dp,
+                                Brush.linearGradient(
+                                    listOf(
+                                        Color.White.copy(alpha = 0.65f),
+                                        PurpleSoft.copy(alpha = 0.25f),
+                                        Color.White.copy(alpha = 0.16f)
+                                    )
+                                ),
+                                CircleShape
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Close",
+                            tint = TextPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
             }
         },
@@ -189,25 +213,37 @@ fun SettingsBackupDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(GlassSurfaceLow)
-                        .border(1.dp, GlassBorderLow, RoundedCornerShape(12.dp))
+                        .clip(CircleShape)
+                        .background(GlassSurfaceMedium)
+                        .border(
+                            1.dp,
+                            Brush.linearGradient(
+                                colors = listOf(
+                                    Color.White.copy(alpha = 0.55f),
+                                    PurpleSoft.copy(alpha = 0.28f),
+                                    CyanAccent.copy(alpha = 0.18f),
+                                    Color.White.copy(alpha = 0.20f)
+                                ),
+                                start = Offset.Zero,
+                                end = Offset.Infinite
+                            ),
+                            CircleShape
+                        )
                         .padding(4.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(if (selectedTab == 0) PurplePrimary.copy(alpha = 0.35f) else Color.Transparent)
-                            .clickable { selectedTab = 0 }
-                            .padding(vertical = 8.dp),
-                        contentAlignment = Alignment.Center
+                    LiquidGlassToggle(
+                        selected = selectedTab == 0,
+                        onClick = { selectedTab = 0 },
+                        accentColor = PurplePrimary,
+                        shape = CircleShape,
+                        contentPadding = PaddingValues(vertical = 8.dp),
+                        modifier = Modifier.weight(1f)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = Icons.Default.Upload,
                                 contentDescription = null,
-                                tint = if (selectedTab == 0) PurpleLight else TextMuted,
+                                tint = if (selectedTab == 0) Color.White else TextMuted,
                                 modifier = Modifier.size(15.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -220,20 +256,21 @@ fun SettingsBackupDialog(
                         }
                     }
 
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(if (selectedTab == 1) PurplePrimary.copy(alpha = 0.35f) else Color.Transparent)
-                            .clickable { selectedTab = 1 }
-                            .padding(vertical = 8.dp),
-                        contentAlignment = Alignment.Center
+                    Spacer(modifier = Modifier.width(4.dp))
+
+                    LiquidGlassToggle(
+                        selected = selectedTab == 1,
+                        onClick = { selectedTab = 1 },
+                        accentColor = PurplePrimary,
+                        shape = CircleShape,
+                        contentPadding = PaddingValues(vertical = 8.dp),
+                        modifier = Modifier.weight(1f)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = Icons.Default.Download,
                                 contentDescription = null,
-                                tint = if (selectedTab == 1) PurpleLight else TextMuted,
+                                tint = if (selectedTab == 1) Color.White else TextMuted,
                                 modifier = Modifier.size(15.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))

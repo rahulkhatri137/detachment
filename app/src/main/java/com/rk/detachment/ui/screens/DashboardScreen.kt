@@ -32,8 +32,6 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
@@ -59,6 +57,7 @@ import com.rk.detachment.ui.components.AppIconView
 import com.rk.detachment.ui.components.FrostedBadge
 import com.rk.detachment.ui.components.FrostedGlassCard
 import com.rk.detachment.ui.components.GlowingProgressRing
+import com.rk.detachment.ui.components.LiquidGlassDialogButton
 import com.rk.detachment.ui.components.RadialGlassBackground
 import com.rk.detachment.ui.components.SettingsBackupDialog
 import com.rk.detachment.ui.theme.AmberAccent
@@ -235,11 +234,12 @@ fun DashboardScreen(
                     )
                 }
                 val purpleCardBorder = remember {
-                    Brush.verticalGradient(
+                    Brush.linearGradient(
                         listOf(
-                            Color.White.copy(alpha = 0.55f),
-                            PurpleLight.copy(alpha = 0.35f),
-                            PurplePrimary.copy(alpha = 0.20f)
+                            Color.White.copy(alpha = 0.72f),
+                            PurpleLight.copy(alpha = 0.48f),
+                            CyanAccent.copy(alpha = 0.24f),
+                            PurplePrimary.copy(alpha = 0.35f)
                         )
                     )
                 }
@@ -667,14 +667,13 @@ private fun PermissionRow(
         }
         Spacer(modifier = Modifier.width(8.dp))
         if (!isGranted) {
-            Button(
+            LiquidGlassDialogButton(
                 onClick = onGrant,
-                shape = RoundedCornerShape(8.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = PurplePrimary),
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                modifier = Modifier.height(30.dp)
+                accentColor = PurpleLight,
+                shape = RoundedCornerShape(10.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
             ) {
-                Text("Enable", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("Enable", color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
             }
         } else {
             Text("Active", color = EmeraldAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)

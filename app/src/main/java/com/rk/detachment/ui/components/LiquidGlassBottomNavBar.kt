@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -42,8 +43,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rk.detachment.NavigationTab
+import com.rk.detachment.ui.theme.CyanAccent
 import com.rk.detachment.ui.theme.FrostedBackgroundDarker
-import com.rk.detachment.ui.theme.PurpleLight
+import com.rk.detachment.ui.theme.LiquidGlassBorderGradient
 import com.rk.detachment.ui.theme.PurplePrimary
 import com.rk.detachment.ui.theme.PurpleSoft
 import com.rk.detachment.ui.theme.TextMuted
@@ -56,27 +58,28 @@ fun LiquidGlassBottomNavBar(
     onTabSelected: (NavigationTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val barShape = RoundedCornerShape(32.dp)
+    val innerBevelShape = RoundedCornerShape(31.dp)
+
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.navigationBars)
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .shadow(
-                elevation = 22.dp,
-                shape = RoundedCornerShape(32.dp),
-                spotColor = PurplePrimary.copy(alpha = 0.45f),
+                elevation = 24.dp,
+                shape = barShape,
+                spotColor = PurplePrimary.copy(alpha = 0.42f),
                 ambientColor = Color.Black.copy(alpha = 0.85f)
             ),
-        shape = RoundedCornerShape(32.dp),
-        color = FrostedBackgroundDarker.copy(alpha = 0.88f),
+        shape = barShape,
+        color = FrostedBackgroundDarker.copy(alpha = 0.78f),
         border = BorderStroke(
-            width = 1.2.dp,
-            brush = Brush.verticalGradient(
-                listOf(
-                    Color.White.copy(alpha = 0.65f),
-                    Color.White.copy(alpha = 0.20f),
-                    PurplePrimary.copy(alpha = 0.40f)
-                )
+            width = 1.3.dp,
+            brush = Brush.linearGradient(
+                colors = LiquidGlassBorderGradient,
+                start = Offset.Zero,
+                end = Offset.Infinite
             )
         )
     ) {
@@ -86,20 +89,40 @@ fun LiquidGlassBottomNavBar(
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            Color.White.copy(alpha = 0.14f),
-                            Color.White.copy(alpha = 0.03f),
-                            FrostedBackgroundDarker.copy(alpha = 0.50f)
+                            Color.White.copy(alpha = 0.16f),
+                            Color.White.copy(alpha = 0.04f),
+                            FrostedBackgroundDarker.copy(alpha = 0.42f)
                         )
                     )
                 )
-                .padding(horizontal = 6.dp, vertical = 6.dp)
         ) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .padding(1.dp)
+                    .border(
+                        BorderStroke(
+                            0.75.dp,
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color.White.copy(alpha = 0.28f),
+                                    Color.Transparent,
+                                    Color.White.copy(alpha = 0.10f)
+                                )
+                            )
+                        ),
+                        shape = innerBevelShape
+                    )
+            )
+
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 6.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.SpaceAround,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                NavigationTab.values().forEach { tab ->
+                NavigationTab.entries.forEach { tab ->
                     val isSelected = currentTab == tab && !showConsciousnessScreen
                     LiquidGlassNavTabItem(
                         tab = tab,
@@ -123,7 +146,7 @@ private fun LiquidGlassNavTabItem(
     modifier: Modifier = Modifier
 ) {
     val animatedScale by animateFloatAsState(
-        targetValue = if (isSelected) 1.05f else 1.0f,
+        targetValue = if (isSelected) 1.04f else 1.0f,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "nav_tab_scale"
     )
@@ -148,26 +171,39 @@ private fun LiquidGlassNavTabItem(
 
     val interactionSource = remember { MutableInteractionSource() }
 
-    val itemShape = RoundedCornerShape(22.dp)
+    val itemShape = RoundedCornerShape(24.dp)
     val itemBackground = if (isSelected) {
-        Modifier.background(
-            brush = Brush.verticalGradient(
-                listOf(
-                    PurplePrimary.copy(alpha = 0.40f),
-                    PurplePrimary.copy(alpha = 0.18f)
-                )
-            ),
-            shape = itemShape
-        ).border(
-            width = 1.dp,
-            brush = Brush.verticalGradient(
-                listOf(
-                    Color.White.copy(alpha = 0.55f),
-                    PurpleLight.copy(alpha = 0.25f)
-                )
-            ),
-            shape = itemShape
-        )
+        Modifier
+            .shadow(
+                elevation = 8.dp,
+                shape = itemShape,
+                spotColor = PurplePrimary.copy(alpha = 0.45f),
+                ambientColor = Color.Black.copy(alpha = 0.35f)
+            )
+            .background(
+                brush = Brush.verticalGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.22f),
+                        PurplePrimary.copy(alpha = 0.34f),
+                        CyanAccent.copy(alpha = 0.14f)
+                    )
+                ),
+                shape = itemShape
+            )
+            .border(
+                width = 1.dp,
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.80f),
+                        PurpleSoft.copy(alpha = 0.50f),
+                        CyanAccent.copy(alpha = 0.28f),
+                        Color.White.copy(alpha = 0.30f)
+                    ),
+                    start = Offset.Zero,
+                    end = Offset.Infinite
+                ),
+                shape = itemShape
+            )
     } else {
         Modifier
     }

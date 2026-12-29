@@ -5,8 +5,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.content.res.Configuration
-import android.graphics.Color
-import android.graphics.Outline
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -16,11 +14,9 @@ import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.provider.Settings
 import android.util.Log
 import android.view.Gravity
 import android.view.View
-import android.view.ViewOutlineProvider
 import android.view.WindowManager
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
@@ -34,11 +30,7 @@ import com.rk.detachment.ui.theme.AmberAccent
 import com.rk.detachment.ui.theme.EmeraldAccent
 import com.rk.detachment.ui.theme.GlassPillBackground
 import com.rk.detachment.ui.theme.GlassPillBadgeBg
-import com.rk.detachment.ui.theme.GlassPillBorder
-import com.rk.detachment.ui.theme.GlassPillSurface
-import com.rk.detachment.ui.theme.PurplePrimary
 import com.rk.detachment.ui.theme.RoseAccent
-import com.rk.detachment.ui.theme.TextPrimary
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -393,20 +385,37 @@ object HeadsUpNotchPillManager {
     ): View {
         val density = context.resources.displayMetrics.density
 
+        val severityColor = when {
+            minutesUsed >= 60 -> RoseAccent
+            minutesUsed >= 30 -> AmberAccent
+            else -> EmeraldAccent
+        }
+
         val rootLayout = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            val padH = (3.5f * density).toInt()
-            val padV = (2.5f * density).toInt()
+            val padH = (4f * density).toInt()
+            val padV = (3f * density).toInt()
             setPadding(padH, padV, padH, padV)
 
-            val bg = GradientDrawable().apply {
+            val bg = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(
+                    android.graphics.Color.argb(42, 255, 255, 255),
+                    GlassPillBackground.toArgb(),
+                    severityColor.copy(alpha = 0.12f).toArgb()
+                )
+            ).apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadius = 18f * density
-                setColor(android.graphics.Color.TRANSPARENT)
-                setStroke((2.0f * density).toInt(), RoseAccent.toArgb())
+                cornerRadius = 20f * density
+                setStroke((1.6f * density).toInt(), severityColor.copy(alpha = 0.90f).toArgb())
             }
             background = bg
+            elevation = 10f * density
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                outlineSpotShadowColor = severityColor.copy(alpha = 0.70f).toArgb()
+                outlineAmbientShadowColor = severityColor.copy(alpha = 0.40f).toArgb()
+            }
         }
 
         val iconContainer = object : FrameLayout(context) {
@@ -449,7 +458,7 @@ object HeadsUpNotchPillManager {
         }.apply {
             val sizePx = (32 * density).toInt()
             layoutParams = LinearLayout.LayoutParams(sizePx, sizePx).apply {
-                marginEnd = (5 * density).toInt()
+                marginEnd = (6 * density).toInt()
             }
         }
 
@@ -486,16 +495,16 @@ object HeadsUpNotchPillManager {
 
             val capsuleBg = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadius = 12 * density
+                cornerRadius = 13 * density
                 setColor(GlassPillBadgeBg.toArgb())
-                setStroke((1.0f * density).toInt(), PurplePrimary.toArgb())
+                setStroke((0.9f * density).toInt(), severityColor.copy(alpha = 0.65f).toArgb())
             }
             background = capsuleBg
         }
 
         val timeText = TextView(context).apply {
             text = formatMinutes(minutesUsed)
-            setTextColor(EmeraldAccent.toArgb())
+            setTextColor(severityColor.toArgb())
             textSize = 13f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER

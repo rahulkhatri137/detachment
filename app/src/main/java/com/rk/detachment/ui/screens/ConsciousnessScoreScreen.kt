@@ -54,8 +54,6 @@ import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.Timelapse
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -91,6 +89,7 @@ import com.rk.detachment.data.model.HabitLoopItem
 import com.rk.detachment.data.model.YouVsYouComparison
 import com.rk.detachment.ui.components.FrostedBadge
 import com.rk.detachment.ui.components.FrostedGlassCard
+import com.rk.detachment.ui.components.LiquidGlassToggle
 import com.rk.detachment.ui.components.RadialGlassBackground
 import com.rk.detachment.ui.theme.AmberAccent
 import com.rk.detachment.ui.theme.AmberLight
@@ -610,12 +609,31 @@ private fun RadarPill(
     color: Color,
     modifier: Modifier = Modifier
 ) {
+    val pillShape = RoundedCornerShape(10.dp)
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(GlassSurfaceLow)
-            .border(0.5.dp, color.copy(alpha = 0.25f), RoundedCornerShape(10.dp))
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+            .clip(pillShape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.12f),
+                        color.copy(alpha = 0.06f),
+                        Color.White.copy(alpha = 0.03f)
+                    )
+                )
+            )
+            .border(
+                0.8.dp,
+                Brush.linearGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.55f),
+                        color.copy(alpha = 0.40f),
+                        Color.White.copy(alpha = 0.14f)
+                    )
+                ),
+                pillShape
+            )
+            .padding(horizontal = 6.dp, vertical = 3.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -1061,26 +1079,28 @@ fun HabitLoopItemRow(
                         )
                     }
                 } else {
-                    Button(
+                    LiquidGlassToggle(
+                        selected = true,
                         onClick = onAddShield,
-                        colors = ButtonDefaults.buttonColors(containerColor = severityColor.copy(alpha = 0.22f)),
-                        shape = RoundedCornerShape(6.dp),
-                        contentPadding = PaddingValues(horizontal = 7.dp, vertical = 0.dp),
-                        modifier = Modifier.height(22.dp)
+                        accentColor = severityColor,
+                        shape = RoundedCornerShape(8.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Shield,
-                            contentDescription = null,
-                            tint = severityColor,
-                            modifier = Modifier.size(10.dp)
-                        )
-                        Spacer(modifier = Modifier.width(3.dp))
-                        Text(
-                            text = "Add Delay",
-                            color = severityColor,
-                            fontSize = 9.5.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Default.Shield,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(11.dp)
+                            )
+                            Spacer(modifier = Modifier.width(3.dp))
+                            Text(
+                                text = "Add Delay",
+                                color = Color.White,
+                                fontSize = 9.5.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 }
             }

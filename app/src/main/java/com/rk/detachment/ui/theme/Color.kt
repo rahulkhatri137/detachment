@@ -23,37 +23,38 @@ val EmeraldLight = Color(0xFF34D399)             // Mint green (#34D399) - succe
 val CyanAccent = Color(0xFF06B6D4)               // Bright cyan (#06B6D4) - productivity tags & secondary charts
 
 // Liquid Frosted Glass Surfaces
-val GlassSurfaceHigh = Color(0x0EFFFFFF)         // ~5.5% white - prominent hero containers & modals
-val GlassSurfaceMedium = Color(0x08FFFFFF)       // ~3% white - list item cards & standard rows
-val GlassSurfaceLow = Color(0x05FFFFFF)          // ~2% white - subtle tiles, chips & secondary rows
-val GlassSurfaceUltraLow = Color(0x03FFFFFF)     // ~1.2% white - nested micro-containers
+val GlassSurfaceHigh = Color(0x14FFFFFF)         // ~8% white - prominent hero containers & modals
+val GlassSurfaceMedium = Color(0x0BFFFFFF)       // ~4.3% white - list item cards & standard rows
+val GlassSurfaceLow = Color(0x07FFFFFF)          // ~2.7% white - subtle tiles, chips & secondary rows
+val GlassSurfaceUltraLow = Color(0x04FFFFFF)     // ~1.5% white - nested micro-containers
+val LiquidGlassDialogBg = Color(0xD90A0F1D)      // ~85% deep slate - translucent glass dialog shell
 
 // Liquid Glass Specular Borders
-val GlassBorderHigh = Color(0x40FFFFFF)          // ~25% white rim - top specular highlight on active cards
-val GlassBorderMedium = Color(0x22FFFFFF)        // ~13.5% white rim - standard card & row borders
-val GlassBorderLow = Color(0x12FFFFFF)           // ~7% white rim - subtle divider lines & chip borders
-val GlassHighlight = Color(0x60FFFFFF)           // ~38% white glint - intense specular border edges
+val GlassBorderHigh = Color(0x52FFFFFF)          // ~32% white rim - top specular highlight on active cards
+val GlassBorderMedium = Color(0x2EFFFFFF)        // ~18% white rim - standard card & row borders
+val GlassBorderLow = Color(0x1AFFFFFF)           // ~10% white rim - subtle divider lines & chip borders
+val GlassHighlight = Color(0x8CFFFFFF)           // ~55% white glint - intense specular border edges
 
 // Liquid Glass Gradient Brushes
 val LiquidGlassBodyGradient = listOf(            // Translucent gradient - card background bodies
-    Color.White.copy(alpha = 0.12f),
-    Color.White.copy(alpha = 0.04f),
+    Color.White.copy(alpha = 0.16f),
+    Color.White.copy(alpha = 0.05f),
     Color.White.copy(alpha = 0.02f),
-    Color.White.copy(alpha = 0.06f)
+    Color.White.copy(alpha = 0.08f)
 )
 
-val LiquidGlassBorderGradient = listOf(          // Specular gradient - glass border strokes
-    Color.White.copy(alpha = 0.60f),
-    Color.White.copy(alpha = 0.20f),
-    Color.White.copy(alpha = 0.10f),
-    Color.White.copy(alpha = 0.35f)
+val LiquidGlassBorderGradient = listOf(          // Prismatic specular gradient - directional glass rim
+    Color.White.copy(alpha = 0.78f),
+    PurpleSoft.copy(alpha = 0.36f),
+    CyanAccent.copy(alpha = 0.24f),
+    Color.White.copy(alpha = 0.42f)
 )
 
 // Liquid Glass Floating Notch Pill Tokens
-val GlassPillBackground = Color.Transparent      // 100% transparent - floating heads-up pill outer body
+val GlassPillBackground = Color(0x260A0F1D)      // ~15% deep slate - clear liquid glass pill body
 val GlassPillSurface = Color.Transparent         // 100% transparent - pill icon container fill
-val GlassPillBorder = Color(0x40FFFFFF)          // ~25% white rim - floating pill specular outer stroke
-val GlassPillBadgeBg = Color(0xEB0F172A)         // Deep midnight slate (~92% #0F172A) - time bubble background
+val GlassPillBorder = Color(0x59FFFFFF)          // ~35% white rim - floating pill specular outer stroke
+val GlassPillBadgeBg = Color(0xCC0F172A)         // Translucent midnight slate (~80% #0F172A) - time bubble background
 val GlassPillText = Color(0xFFF8FAFC)            // Crisp off-white (#F8FAFC) - floating pill label text
 
 // Typography & Slate Contrast Tones

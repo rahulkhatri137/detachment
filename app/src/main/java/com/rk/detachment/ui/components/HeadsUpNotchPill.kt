@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
@@ -46,14 +47,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.rk.detachment.ui.theme.AmberAccent
+import com.rk.detachment.ui.theme.CyanAccent
 import com.rk.detachment.ui.theme.EmeraldAccent
 import com.rk.detachment.ui.theme.GlassPillBackground
 import com.rk.detachment.ui.theme.GlassPillBadgeBg
-import com.rk.detachment.ui.theme.GlassPillBorder
-import com.rk.detachment.ui.theme.GlassPillSurface
-import com.rk.detachment.ui.theme.GlassPillText
-import com.rk.detachment.ui.theme.PurpleLight
-import com.rk.detachment.ui.theme.PurplePrimary
 import com.rk.detachment.ui.theme.RoseAccent
 import com.rk.detachment.util.HeadsUpPillData
 
@@ -111,22 +108,46 @@ fun HeadsUpNotchPillContent(
         "${data.minutesUsed} min"
     }
 
-    val pillBorderBrush = Brush.verticalGradient(
+    val severityColor = when {
+        data.minutesUsed >= 60 -> RoseAccent
+        data.minutesUsed >= 30 -> AmberAccent
+        else -> EmeraldAccent
+    }
+
+    val pillBorderBrush = Brush.linearGradient(
+        colors = listOf(
+            Color.White.copy(alpha = 0.88f),
+            severityColor.copy(alpha = 0.92f),
+            CyanAccent.copy(alpha = 0.35f),
+            severityColor.copy(alpha = 0.86f)
+        ),
+        start = Offset.Zero,
+        end = Offset.Infinite
+    )
+
+    val pillBodyBrush = Brush.verticalGradient(
         listOf(
-            RoseAccent.copy(alpha = 0.95f),
-            RoseAccent.copy(alpha = 0.80f),
-            RoseAccent.copy(alpha = 0.65f),
-            RoseAccent.copy(alpha = 0.90f)
+            Color.White.copy(alpha = 0.16f),
+            GlassPillBackground,
+            severityColor.copy(alpha = 0.10f)
         )
     )
 
-    val pillRadius = 18.dp
+    val pillRadius = 20.dp
     val pillShape = RoundedCornerShape(pillRadius)
+    val innerBevelShape = RoundedCornerShape(pillRadius - 1.dp)
 
     Box(
         modifier = modifier
+            .shadow(
+                elevation = 16.dp,
+                shape = pillShape,
+                spotColor = severityColor.copy(alpha = 0.65f),
+                ambientColor = severityColor.copy(alpha = 0.32f)
+            )
             .clip(pillShape)
-            .border(BorderStroke(2.0.dp, pillBorderBrush), pillShape)
+            .background(pillBodyBrush)
+            .border(BorderStroke(1.6.dp, pillBorderBrush), pillShape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -134,9 +155,28 @@ fun HeadsUpNotchPillContent(
             )
             .testTag("heads_up_notch_pill")
     ) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .padding(1.dp)
+                .border(
+                    BorderStroke(
+                        0.75.dp,
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.White.copy(alpha = 0.32f),
+                                Color.Transparent,
+                                severityColor.copy(alpha = 0.28f)
+                            )
+                        )
+                    ),
+                    shape = innerBevelShape
+                )
+        )
+
         Row(
             modifier = Modifier
-                .padding(horizontal = 3.5.dp, vertical = 2.5.dp),
+                .padding(horizontal = 4.dp, vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             AppIconView(
@@ -146,12 +186,20 @@ fun HeadsUpNotchPillContent(
                 isShieldActive = true
             )
 
-            Spacer(modifier = Modifier.width(5.dp))
+            Spacer(modifier = Modifier.width(6.dp))
 
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(13.dp),
                 color = GlassPillBadgeBg,
-                border = BorderStroke(1.0.dp, PurplePrimary)
+                border = BorderStroke(
+                    0.9.dp,
+                    Brush.linearGradient(
+                        listOf(
+                            Color.White.copy(alpha = 0.55f),
+                            severityColor.copy(alpha = 0.65f)
+                        )
+                    )
+                )
             ) {
                 Box(
                     modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.5.dp),
@@ -159,7 +207,7 @@ fun HeadsUpNotchPillContent(
                 ) {
                     Text(
                         text = formattedTime,
-                        color = EmeraldAccent,
+                        color = severityColor,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.3.sp

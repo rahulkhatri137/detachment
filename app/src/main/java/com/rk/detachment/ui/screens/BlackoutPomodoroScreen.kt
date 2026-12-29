@@ -40,8 +40,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -72,6 +70,7 @@ import com.rk.detachment.ui.components.LiquidGlassAlertDialog
 import com.rk.detachment.ui.components.LiquidGlassDialogButton
 import com.rk.detachment.ui.components.LiquidGlassHoldButton
 import com.rk.detachment.ui.components.LiquidGlassSwitch
+import com.rk.detachment.ui.components.LiquidGlassToggle
 import com.rk.detachment.ui.components.GlowingProgressRing
 import com.rk.detachment.ui.components.RadialGlassBackground
 import com.rk.detachment.ui.theme.AmberAccent
@@ -213,29 +212,22 @@ fun BlackoutPomodoroScreen(
                             ) {
                                 durations.forEach { min ->
                                     val isSelected = selectedDurationMinutes == min
-                                    Surface(
+                                    LiquidGlassToggle(
+                                        selected = isSelected,
+                                        onClick = { selectedDurationMinutes = min },
+                                        accentColor = PurplePrimary,
                                         shape = RoundedCornerShape(12.dp),
-                                        color = if (isSelected) PurplePrimary else GlassSurfaceLow,
-                                        border = androidx.compose.foundation.BorderStroke(
-                                            1.dp,
-                                            if (isSelected) PurplePrimary else GlassBorderLow
-                                        ),
+                                        contentPadding = PaddingValues(vertical = 12.dp),
                                         modifier = Modifier
                                             .weight(1f)
-                                            .clickable { selectedDurationMinutes = min }
                                             .testTag("duration_btn_$min")
                                     ) {
-                                        Box(
-                                            modifier = Modifier.padding(vertical = 12.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Text(
-                                                text = "${min}m",
-                                                color = if (isSelected) Color.White else TextPrimary,
-                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                                fontSize = 14.sp
-                                            )
-                                        }
+                                        Text(
+                                            text = "${min}m",
+                                            color = if (isSelected) Color.White else TextPrimary,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                            fontSize = 14.sp
+                                        )
                                     }
                                 }
                             }
@@ -260,23 +252,19 @@ fun BlackoutPomodoroScreen(
                             ) {
                                 items(tags) { tag ->
                                     val isSelected = selectedTag == tag
-                                    Surface(
-                                        shape = RoundedCornerShape(20.dp),
-                                        color = if (isSelected) PurplePrimary.copy(alpha = 0.25f) else GlassSurfaceLow,
-                                        border = androidx.compose.foundation.BorderStroke(
-                                            1.dp,
-                                            if (isSelected) PurpleLight else GlassBorderLow
-                                        ),
-                                        modifier = Modifier
-                                            .clickable { selectedTag = tag }
-                                            .testTag("tag_chip_$tag")
+                                    LiquidGlassToggle(
+                                        selected = isSelected,
+                                        onClick = { selectedTag = tag },
+                                        accentColor = PurplePrimary,
+                                        shape = CircleShape,
+                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 7.dp),
+                                        modifier = Modifier.testTag("tag_chip_$tag")
                                     ) {
                                         Text(
                                             text = tag,
-                                            color = if (isSelected) PurpleLight else TextSecondary,
+                                            color = if (isSelected) Color.White else TextSecondary,
                                             fontSize = 12.sp,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                         )
                                     }
                                 }
@@ -658,29 +646,22 @@ fun BlackoutPomodoroScreen(
                             ) {
                                 selfRestraintDurations.forEach { min ->
                                     val isSelected = selectedSelfRestraintDuration == min
-                                    Surface(
+                                    LiquidGlassToggle(
+                                        selected = isSelected,
+                                        onClick = { selectedSelfRestraintDuration = min },
+                                        accentColor = PurplePrimary,
                                         shape = RoundedCornerShape(10.dp),
-                                        color = if (isSelected) PurplePrimary else GlassSurfaceLow,
-                                        border = androidx.compose.foundation.BorderStroke(
-                                            1.dp,
-                                            if (isSelected) PurpleLight else GlassBorderLow
-                                        ),
+                                        contentPadding = PaddingValues(vertical = 10.dp),
                                         modifier = Modifier
                                             .weight(1f)
-                                            .clickable { selectedSelfRestraintDuration = min }
                                             .testTag("self_restraint_duration_$min")
                                     ) {
-                                        Box(
-                                            modifier = Modifier.padding(vertical = 10.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Text(
-                                                text = "${min}m",
-                                                color = if (isSelected) Color.White else TextPrimary,
-                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                                fontSize = 12.sp
-                                            )
-                                        }
+                                        Text(
+                                            text = "${min}m",
+                                            color = if (isSelected) Color.White else TextPrimary,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                            fontSize = 12.sp
+                                        )
                                     }
                                 }
                             }
@@ -700,20 +681,17 @@ fun BlackoutPomodoroScreen(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 val isDistractingSelected = selectedSelfRestraintTarget == "DISTRACTING"
-                                Surface(
+                                LiquidGlassToggle(
+                                    selected = isDistractingSelected,
+                                    onClick = { selectedSelfRestraintTarget = "DISTRACTING" },
+                                    accentColor = AmberAccent,
                                     shape = RoundedCornerShape(12.dp),
-                                    color = if (isDistractingSelected) AmberAccent.copy(alpha = 0.22f) else GlassSurfaceLow,
-                                    border = androidx.compose.foundation.BorderStroke(
-                                        1.dp,
-                                        if (isDistractingSelected) AmberAccent else GlassBorderLow
-                                    ),
+                                    contentPadding = PaddingValues(vertical = 14.dp, horizontal = 12.dp),
                                     modifier = Modifier
                                         .weight(1f)
-                                        .clickable { selectedSelfRestraintTarget = "DISTRACTING" }
                                         .testTag("self_restraint_target_distracting")
                                 ) {
                                     Column(
-                                        modifier = Modifier.padding(vertical = 14.dp, horizontal = 12.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.Center
                                     ) {
@@ -735,20 +713,17 @@ fun BlackoutPomodoroScreen(
                                 }
 
                                 val isNonEssentialSelected = selectedSelfRestraintTarget == "ALL_NON_ESSENTIAL"
-                                Surface(
+                                LiquidGlassToggle(
+                                    selected = isNonEssentialSelected,
+                                    onClick = { selectedSelfRestraintTarget = "ALL_NON_ESSENTIAL" },
+                                    accentColor = PurplePrimary,
                                     shape = RoundedCornerShape(12.dp),
-                                    color = if (isNonEssentialSelected) PurplePrimary.copy(alpha = 0.25f) else GlassSurfaceLow,
-                                    border = androidx.compose.foundation.BorderStroke(
-                                        1.dp,
-                                        if (isNonEssentialSelected) PurpleLight else GlassBorderLow
-                                    ),
+                                    contentPadding = PaddingValues(vertical = 14.dp, horizontal = 12.dp),
                                     modifier = Modifier
                                         .weight(1f)
-                                        .clickable { selectedSelfRestraintTarget = "ALL_NON_ESSENTIAL" }
                                         .testTag("self_restraint_target_non_essential")
                                 ) {
                                     Column(
-                                        modifier = Modifier.padding(vertical = 14.dp, horizontal = 12.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.Center
                                     ) {
