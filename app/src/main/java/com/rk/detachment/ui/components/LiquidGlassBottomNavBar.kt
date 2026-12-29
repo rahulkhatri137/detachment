@@ -59,7 +59,6 @@ fun LiquidGlassBottomNavBar(
     modifier: Modifier = Modifier
 ) {
     val barShape = RoundedCornerShape(32.dp)
-    val innerBevelShape = RoundedCornerShape(31.dp)
 
     Surface(
         modifier = modifier
@@ -73,47 +72,13 @@ fun LiquidGlassBottomNavBar(
                 ambientColor = Color.Black.copy(alpha = 0.85f)
             ),
         shape = barShape,
-        color = FrostedBackgroundDarker.copy(alpha = 0.78f),
+        color = FrostedBackgroundDarker.copy(alpha = 0.84f),
         border = BorderStroke(
             width = 1.3.dp,
-            brush = Brush.linearGradient(
-                colors = LiquidGlassBorderGradient,
-                start = Offset.Zero,
-                end = Offset.Infinite
-            )
+            color = PurpleSoft.copy(alpha = 0.42f)
         )
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            Color.White.copy(alpha = 0.16f),
-                            Color.White.copy(alpha = 0.04f),
-                            FrostedBackgroundDarker.copy(alpha = 0.42f)
-                        )
-                    )
-                )
-        ) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .padding(1.dp)
-                    .border(
-                        BorderStroke(
-                            0.75.dp,
-                            Brush.verticalGradient(
-                                listOf(
-                                    Color.White.copy(alpha = 0.28f),
-                                    Color.Transparent,
-                                    Color.White.copy(alpha = 0.10f)
-                                )
-                            )
-                        ),
-                        shape = innerBevelShape
-                    )
-            )
+        Box(modifier = Modifier.fillMaxWidth()) {
 
             Row(
                 modifier = Modifier
@@ -177,31 +142,16 @@ private fun LiquidGlassNavTabItem(
             .shadow(
                 elevation = 8.dp,
                 shape = itemShape,
-                spotColor = PurplePrimary.copy(alpha = 0.45f),
-                ambientColor = Color.Black.copy(alpha = 0.35f)
+                spotColor = PurplePrimary.copy(alpha = 0.42f),
+                ambientColor = Color.Black.copy(alpha = 0.30f)
             )
             .background(
-                brush = Brush.verticalGradient(
-                    listOf(
-                        Color.White.copy(alpha = 0.22f),
-                        PurplePrimary.copy(alpha = 0.34f),
-                        CyanAccent.copy(alpha = 0.14f)
-                    )
-                ),
+                color = PurplePrimary.copy(alpha = 0.30f),
                 shape = itemShape
             )
             .border(
-                width = 1.dp,
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = 0.80f),
-                        PurpleSoft.copy(alpha = 0.50f),
-                        CyanAccent.copy(alpha = 0.28f),
-                        Color.White.copy(alpha = 0.30f)
-                    ),
-                    start = Offset.Zero,
-                    end = Offset.Infinite
-                ),
+                width = 1.2.dp,
+                color = PurpleSoft.copy(alpha = 0.78f),
                 shape = itemShape
             )
     } else {

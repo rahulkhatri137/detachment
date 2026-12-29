@@ -545,15 +545,7 @@ fun RealLockScreenView(
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = RoseAccent.copy(alpha = 0.12f),
-                    border = androidx.compose.foundation.BorderStroke(
-                        1.dp,
-                        Brush.verticalGradient(
-                            listOf(
-                                RoseAccent.copy(alpha = 0.55f),
-                                RoseAccent.copy(alpha = 0.18f)
-                            )
-                        )
-                    ),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, RoseAccent.copy(alpha = 0.55f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(

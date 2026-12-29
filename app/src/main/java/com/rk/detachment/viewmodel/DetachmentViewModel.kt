@@ -696,6 +696,18 @@ class DetachmentViewModel(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch {
             repository.setHeadsUpPillEnabled(enabled)
         }
+        if (enabled) {
+            val app = getApplication<Application>()
+            HeadsUpNotchPillManager.showPill(
+                context = app,
+                packageName = app.packageName,
+                appName = app.getString(com.rk.detachment.R.string.app_name),
+                minutesUsed = 15,
+                allowNotificationFallback = false
+            )
+        } else {
+            HeadsUpNotchPillManager.dismissPill()
+        }
     }
 
     fun exportSettings(onSuccess: (String) -> Unit, onError: (String) -> Unit) {

@@ -56,6 +56,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -109,7 +110,6 @@ fun PasscodeUnlockDialog(
             contentAlignment = Alignment.Center
         ) {
             val dialogShape = RoundedCornerShape(32.dp)
-            val innerBevelShape = RoundedCornerShape(31.dp)
             val stateRimColor = when {
                 isError -> RoseAccent
                 isSuccess -> EmeraldAccent
@@ -125,49 +125,10 @@ fun PasscodeUnlockDialog(
                 color = LiquidGlassDialogBg,
                 border = BorderStroke(
                     1.5.dp,
-                    Brush.linearGradient(
-                        colors = listOf(
-                            Color.White.copy(alpha = 0.78f),
-                            stateRimColor.copy(alpha = 0.72f),
-                            CyanAccent.copy(alpha = 0.30f),
-                            stateRimColor.copy(alpha = 0.45f)
-                        ),
-                        start = Offset.Zero,
-                        end = Offset.Infinite
-                    )
+                    lerp(stateRimColor, Color.White, 0.22f).copy(alpha = 0.78f)
                 )
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(
-                                    Color.White.copy(alpha = 0.12f),
-                                    Color.Transparent,
-                                    Color.White.copy(alpha = 0.04f)
-                                )
-                            )
-                        )
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .padding(1.dp)
-                            .border(
-                                BorderStroke(
-                                    0.75.dp,
-                                    Brush.verticalGradient(
-                                        listOf(
-                                            Color.White.copy(alpha = 0.28f),
-                                            Color.Transparent,
-                                            Color.White.copy(alpha = 0.08f)
-                                        )
-                                    )
-                                ),
-                                shape = innerBevelShape
-                            )
-                    )
+                Box(modifier = Modifier.fillMaxWidth()) {
 
                     Box(
                         modifier = Modifier
@@ -200,19 +161,7 @@ fun PasscodeUnlockDialog(
                             Surface(
                                 shape = CircleShape,
                                 color = GlassSurfaceMedium,
-                                border = BorderStroke(
-                                    1.dp,
-                                    Brush.linearGradient(
-                                        colors = listOf(
-                                            Color.White.copy(alpha = 0.60f),
-                                            PurpleSoft.copy(alpha = 0.30f),
-                                            CyanAccent.copy(alpha = 0.20f),
-                                            Color.White.copy(alpha = 0.22f)
-                                        ),
-                                        start = Offset.Zero,
-                                        end = Offset.Infinite
-                                    )
-                                )
+                                border = BorderStroke(1.dp, PurpleSoft.copy(alpha = 0.42f))
                             ) {
                                 Row(
                                     modifier = Modifier.padding(4.dp),
@@ -248,25 +197,8 @@ fun PasscodeUnlockDialog(
                                     modifier = Modifier
                                         .size(38.dp)
                                         .clip(CircleShape)
-                                        .background(
-                                            Brush.verticalGradient(
-                                                listOf(
-                                                    Color.White.copy(alpha = 0.16f),
-                                                    GlassSurfaceMedium
-                                                )
-                                            )
-                                        )
-                                        .border(
-                                            1.dp,
-                                            Brush.linearGradient(
-                                                listOf(
-                                                    Color.White.copy(alpha = 0.65f),
-                                                    PurpleSoft.copy(alpha = 0.25f),
-                                                    Color.White.copy(alpha = 0.16f)
-                                                )
-                                            ),
-                                            CircleShape
-                                        ),
+                                        .background(GlassSurfaceHigh)
+                                        .border(1.dp, PurpleSoft.copy(alpha = 0.45f), CircleShape),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
@@ -286,19 +218,15 @@ fun PasscodeUnlockDialog(
                                 .size(70.dp)
                                 .clip(CircleShape)
                                 .background(
-                                    Brush.linearGradient(
-                                        colors = if (isSuccess) listOf(EmeraldAccent.copy(alpha = 0.35f), Color(0xFF064E3B))
-                                        else if (isError) listOf(RoseAccent.copy(alpha = 0.35f), Color(0xFF881337))
-                                        else listOf(PurplePrimary.copy(alpha = 0.45f), PurpleDark.copy(alpha = 0.3f))
-                                    )
+                                    if (isSuccess) EmeraldAccent.copy(alpha = 0.24f)
+                                    else if (isError) RoseAccent.copy(alpha = 0.24f)
+                                    else PurplePrimary.copy(alpha = 0.26f)
                                 )
                                 .border(
-                                    2.dp,
-                                    Brush.sweepGradient(
-                                        if (isSuccess) listOf(EmeraldAccent, CyanAccent, EmeraldAccent)
-                                        else if (isError) listOf(RoseAccent, AmberAccent, RoseAccent)
-                                        else listOf(PurpleLight, CyanAccent, PurplePrimary, PurpleLight)
-                                    ),
+                                    1.8.dp,
+                                    if (isSuccess) EmeraldAccent.copy(alpha = 0.85f)
+                                    else if (isError) RoseAccent.copy(alpha = 0.85f)
+                                    else PurpleLight.copy(alpha = 0.85f),
                                     CircleShape
                                 ),
                             contentAlignment = Alignment.Center
@@ -501,76 +429,18 @@ fun KeypadButton(
     val isDel = label == "DEL"
     val isClear = label == "C"
 
-    val backgroundBrush = when {
-        isDel -> if (isPressed) {
-            Brush.verticalGradient(
-                listOf(RoseAccent.copy(alpha = 0.36f), RoseAccent.copy(alpha = 0.16f))
-            )
-        } else {
-            Brush.verticalGradient(
-                listOf(Color.White.copy(alpha = 0.08f), RoseAccent.copy(alpha = 0.18f), RoseAccent.copy(alpha = 0.07f))
-            )
-        }
-        isClear -> if (isPressed) {
-            Brush.verticalGradient(
-                listOf(AmberAccent.copy(alpha = 0.36f), AmberAccent.copy(alpha = 0.16f))
-            )
-        } else {
-            Brush.verticalGradient(
-                listOf(Color.White.copy(alpha = 0.08f), AmberAccent.copy(alpha = 0.18f), AmberAccent.copy(alpha = 0.07f))
-            )
-        }
-        isPressed -> Brush.verticalGradient(
-            listOf(Color.White.copy(alpha = 0.24f), PurplePrimary.copy(alpha = 0.45f), CyanAccent.copy(alpha = 0.28f))
-        )
-        else -> Brush.verticalGradient(
-            listOf(
-                Color.White.copy(alpha = 0.20f),
-                GlassSurfaceHigh,
-                Color.White.copy(alpha = 0.03f),
-                Color.White.copy(alpha = 0.10f)
-            )
-        )
+    val backgroundColor = when {
+        isDel -> if (isPressed) RoseAccent.copy(alpha = 0.32f) else RoseAccent.copy(alpha = 0.16f)
+        isClear -> if (isPressed) AmberAccent.copy(alpha = 0.32f) else AmberAccent.copy(alpha = 0.16f)
+        isPressed -> PurplePrimary.copy(alpha = 0.36f)
+        else -> GlassSurfaceHigh
     }
 
-    val borderBrush = when {
-        isDel -> Brush.linearGradient(
-            colors = listOf(
-                Color.White.copy(alpha = if (isPressed) 0.85f else 0.55f),
-                RoseAccent.copy(alpha = if (isPressed) 0.95f else 0.72f),
-                RoseAccent.copy(alpha = if (isPressed) 0.55f else 0.30f)
-            ),
-            start = Offset.Zero,
-            end = Offset.Infinite
-        )
-        isClear -> Brush.linearGradient(
-            colors = listOf(
-                Color.White.copy(alpha = if (isPressed) 0.85f else 0.55f),
-                AmberAccent.copy(alpha = if (isPressed) 0.95f else 0.72f),
-                AmberAccent.copy(alpha = if (isPressed) 0.55f else 0.30f)
-            ),
-            start = Offset.Zero,
-            end = Offset.Infinite
-        )
-        isPressed -> Brush.linearGradient(
-            colors = listOf(
-                Color.White.copy(alpha = 0.95f),
-                CyanAccent.copy(alpha = 0.70f),
-                PurpleLight.copy(alpha = 0.65f)
-            ),
-            start = Offset.Zero,
-            end = Offset.Infinite
-        )
-        else -> Brush.linearGradient(
-            colors = listOf(
-                Color.White.copy(alpha = 0.82f),
-                PurpleSoft.copy(alpha = 0.38f),
-                CyanAccent.copy(alpha = 0.25f),
-                Color.White.copy(alpha = 0.48f)
-            ),
-            start = Offset.Zero,
-            end = Offset.Infinite
-        )
+    val borderColor = when {
+        isDel -> RoseAccent.copy(alpha = if (isPressed) 0.92f else 0.72f)
+        isClear -> AmberAccent.copy(alpha = if (isPressed) 0.92f else 0.72f)
+        isPressed -> PurpleLight.copy(alpha = 0.90f)
+        else -> PurpleSoft.copy(alpha = 0.42f)
     }
 
     val textColor = when {
@@ -606,41 +476,14 @@ fun KeypadButton(
             .testTag("keypad_btn_$label"),
         shape = CircleShape,
         color = Color.Transparent,
-        border = BorderStroke(1.3.dp, borderBrush)
+        border = BorderStroke(1.3.dp, borderColor)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .fillMaxSize()
-                .background(backgroundBrush)
+                .background(backgroundColor)
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(1.dp)
-                    .border(
-                        BorderStroke(
-                            0.75.dp,
-                            Brush.verticalGradient(
-                                listOf(
-                                    Color.White.copy(alpha = if (isPressed) 0.45f else 0.30f),
-                                    Color.Transparent,
-                                    Color.White.copy(alpha = 0.12f)
-                                )
-                            )
-                        ),
-                        shape = CircleShape
-                    )
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Color.White.copy(alpha = if (isPressed) 0.28f else 0.18f),
-                                Color.Transparent
-                            ),
-                            endY = 95f
-                        )
-                    )
-            )
 
             if (isDel) {
                 Icon(

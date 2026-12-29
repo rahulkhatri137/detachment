@@ -13,15 +13,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import com.rk.detachment.ui.theme.CyanAccent
 import com.rk.detachment.ui.theme.FrostedBackgroundDarker
 import com.rk.detachment.ui.theme.PurpleLight
 import com.rk.detachment.ui.theme.RoseAccent
@@ -32,37 +35,84 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 fun createLotusPetalPath(size: Size, progress: Float): Path {
-    val path = Path()
+    var compositePath = Path()
     if (size.width <= 0f || size.height <= 0f || progress <= 0f) {
-        return path
+        return compositePath
     }
-    val w = size.width
-    val h = size.height
-    val cx = w / 2f
-    val cy = h / 2f
-    val maxD = sqrt(cx * cx + cy * cy) * 1.45f
-    val currentR = maxD * progress
-    val rValley = 0.35f + 0.45f * progress
-    val rotation = (1f - progress) * 0.4f
 
-    val steps = 120
-    for (step in 0..steps) {
-        val theta = (step.toFloat() / steps.toFloat()) * (2f * PI.toFloat())
-        val alpha = 8f * (theta - rotation)
-        val u = ((cos(alpha) + 1f) * 0.5f).coerceIn(0f, 1f)
-        val petalCurve = u.toDouble().pow(0.65).toFloat().coerceIn(0f, 1f)
-        val r = currentR * (rValley + (1f - rValley) * petalCurve)
-        val x = cx + r * cos(theta)
-        val y = cy + r * sin(theta)
-        if (x.isNaN() || y.isNaN()) continue
-        if (step == 0) {
-            path.moveTo(x, y)
-        } else {
-            path.lineTo(x, y)
+    val p = progress.coerceIn(0f, 1f)
+    val cx = size.width / 2f
+    val cy = size.height / 2f
+    val maxD = sqrt(cx * cx + cy * cy) * 1.45f
+
+    val mergeProgress = ((p - 0.66f) / 0.34f).coerceIn(0f, 1f)
+    val mergeEased = mergeProgress * mergeProgress * (3f - 2f * mergeProgress)
+    val coreR = maxD * (0.045f + 0.22f * p.pow(1.6f) + 0.78f * mergeEased)
+
+    compositePath.addOval(
+        Rect(
+            left = cx - coreR,
+            top = cy - coreR,
+            right = cx + coreR,
+            bottom = cy + coreR
+        )
+    )
+
+    val numPetals = 8
+    val sweepSpan = 0.44f
+    val twoPi = 2f * PI.toFloat()
+
+    for (k in 0 until numPetals) {
+        val onset = (k.toFloat() / numPetals.toFloat()) * sweepSpan
+        val rawPk = ((p - onset) / (1f - sweepSpan)).coerceIn(0f, 1f)
+        val pk = 1f - (1f - rawPk).pow(2.4f)
+        if (pk <= 0.004f) continue
+
+        val length = maxD * (0.04f + 0.96f * pk)
+        val baseAngle = (-PI.toFloat() / 2f) + k.toFloat() * (twoPi / numPetals.toFloat())
+        val angle = baseAngle - 0.45f * (1f - pk)
+
+        val widthFactor = 0.25f + 0.72f * mergeEased
+        val halfWidth = length * widthFactor * (0.65f + 0.35f * pk)
+
+        val ux = cos(angle)
+        val uy = sin(angle)
+        val nx = -uy
+        val ny = ux
+
+        val tipX = cx + ux * length
+        val tipY = cy + uy * length
+
+        val c1Len = length * 0.24f
+        val c1Side = halfWidth * 1.10f
+        val c2Len = length * 0.66f
+        val c2Side = halfWidth * 0.56f
+
+        val petalPath = Path().apply {
+            moveTo(cx, cy)
+            cubicTo(
+                cx + ux * c1Len + nx * c1Side,
+                cy + uy * c1Len + ny * c1Side,
+                cx + ux * c2Len + nx * c2Side,
+                cy + uy * c2Len + ny * c2Side,
+                tipX,
+                tipY
+            )
+            cubicTo(
+                cx + ux * c2Len - nx * c2Side,
+                cy + uy * c2Len - ny * c2Side,
+                cx + ux * c1Len - nx * c1Side,
+                cy + uy * c1Len - ny * c1Side,
+                cx,
+                cy
+            )
+            close()
         }
+
+        compositePath = Path.combine(PathOperation.Union, compositePath, petalPath)
     }
-    path.close()
-    return path
+
+    return compositePath
 }
 
 @Composable
@@ -87,10 +137,10 @@ fun LotusBloomContainer(
 
     val bloomProgress = bloomAnim.value
     val contentScale = remember(bloomProgress) {
-        0.86f + 0.14f * bloomProgress
+        0.92f + 0.08f * bloomProgress
     }
     val contentAlpha = remember(bloomProgress) {
-        (bloomProgress * 1.5f).coerceIn(0f, 1f)
+        (bloomProgress * 2.2f).coerceIn(0f, 1f)
     }
 
     Box(
@@ -104,27 +154,45 @@ fun LotusBloomContainer(
                 .drawWithContent {
                     if (bloomProgress >= 1f) {
                         drawContent()
-                    } else if (bloomProgress > 0.001f && size.width > 0f && size.height > 0f) {
+                    } else if (bloomProgress > 0.002f && size.width > 0f && size.height > 0f) {
                         val path = createLotusPetalPath(size, bloomProgress)
                         clipPath(path) {
                             this@drawWithContent.drawContent()
                         }
-                        if (bloomProgress in 0.02f..0.98f) {
-                            val cx = size.width / 2f
-                            val cy = size.height / 2f
-                            val maxD = sqrt(cx * cx + cy * cy) * 1.45f
+
+                        val rimAlpha = if (bloomProgress < 0.72f) {
+                            1f
+                        } else {
+                            (1f - (bloomProgress - 0.72f) / 0.28f).coerceIn(0f, 1f)
+                        }
+
+                        if (rimAlpha > 0.01f) {
                             drawPath(
                                 path = path,
-                                brush = Brush.radialGradient(
+                                brush = Brush.linearGradient(
                                     colors = listOf(
-                                        RoseAccent.copy(alpha = 0.85f * (1f - bloomProgress)),
-                                        PurpleLight.copy(alpha = 0.5f * (1f - bloomProgress)),
-                                        Color.Transparent
+                                        PurpleLight.copy(alpha = 0.42f * rimAlpha),
+                                        RoseAccent.copy(alpha = 0.36f * rimAlpha),
+                                        CyanAccent.copy(alpha = 0.28f * rimAlpha)
                                     ),
-                                    center = Offset(cx, cy),
-                                    radius = (maxD * bloomProgress * 1.05f).coerceAtLeast(1f)
+                                    start = Offset.Zero,
+                                    end = Offset(size.width, size.height)
                                 ),
-                                style = Stroke(width = 2.5.dp.toPx())
+                                style = Stroke(width = 6.dp.toPx())
+                            )
+                            drawPath(
+                                path = path,
+                                brush = Brush.linearGradient(
+                                    colors = listOf(
+                                        Color.White.copy(alpha = 0.92f * rimAlpha),
+                                        PurpleLight.copy(alpha = 0.86f * rimAlpha),
+                                        RoseAccent.copy(alpha = 0.86f * rimAlpha),
+                                        CyanAccent.copy(alpha = 0.70f * rimAlpha)
+                                    ),
+                                    start = Offset.Zero,
+                                    end = Offset(size.width, size.height)
+                                ),
+                                style = Stroke(width = 1.8.dp.toPx())
                             )
                         }
                     }

@@ -114,28 +114,8 @@ fun HeadsUpNotchPillContent(
         else -> EmeraldAccent
     }
 
-    val pillBorderBrush = Brush.linearGradient(
-        colors = listOf(
-            Color.White.copy(alpha = 0.88f),
-            severityColor.copy(alpha = 0.92f),
-            CyanAccent.copy(alpha = 0.35f),
-            severityColor.copy(alpha = 0.86f)
-        ),
-        start = Offset.Zero,
-        end = Offset.Infinite
-    )
-
-    val pillBodyBrush = Brush.verticalGradient(
-        listOf(
-            Color.White.copy(alpha = 0.16f),
-            GlassPillBackground,
-            severityColor.copy(alpha = 0.10f)
-        )
-    )
-
     val pillRadius = 20.dp
     val pillShape = RoundedCornerShape(pillRadius)
-    val innerBevelShape = RoundedCornerShape(pillRadius - 1.dp)
 
     Box(
         modifier = modifier
@@ -146,8 +126,9 @@ fun HeadsUpNotchPillContent(
                 ambientColor = severityColor.copy(alpha = 0.32f)
             )
             .clip(pillShape)
-            .background(pillBodyBrush)
-            .border(BorderStroke(1.6.dp, pillBorderBrush), pillShape)
+            .background(GlassPillBackground)
+            .background(severityColor.copy(alpha = 0.10f))
+            .border(BorderStroke(1.6.dp, severityColor.copy(alpha = 0.88f)), pillShape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -155,25 +136,6 @@ fun HeadsUpNotchPillContent(
             )
             .testTag("heads_up_notch_pill")
     ) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .padding(1.dp)
-                .border(
-                    BorderStroke(
-                        0.75.dp,
-                        Brush.verticalGradient(
-                            listOf(
-                                Color.White.copy(alpha = 0.32f),
-                                Color.Transparent,
-                                severityColor.copy(alpha = 0.28f)
-                            )
-                        )
-                    ),
-                    shape = innerBevelShape
-                )
-        )
-
         Row(
             modifier = Modifier
                 .padding(horizontal = 4.dp, vertical = 3.dp),
@@ -191,15 +153,7 @@ fun HeadsUpNotchPillContent(
             Surface(
                 shape = RoundedCornerShape(13.dp),
                 color = GlassPillBadgeBg,
-                border = BorderStroke(
-                    0.9.dp,
-                    Brush.linearGradient(
-                        listOf(
-                            Color.White.copy(alpha = 0.55f),
-                            severityColor.copy(alpha = 0.65f)
-                        )
-                    )
-                )
+                border = BorderStroke(1.dp, severityColor.copy(alpha = 0.65f))
             ) {
                 Box(
                     modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.5.dp),

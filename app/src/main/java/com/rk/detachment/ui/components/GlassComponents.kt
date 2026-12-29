@@ -77,8 +77,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -193,91 +195,32 @@ fun FrostedGlassCard(
     content: @Composable () -> Unit
 ) {
     val cardShape = remember(cornerRadius) { RoundedCornerShape(cornerRadius) }
-    val innerBevelShape = remember(cornerRadius) { RoundedCornerShape((cornerRadius - 1.dp).coerceAtLeast(0.dp)) }
-    val resolvedBorderBrush = remember(borderColor, borderBrush) {
-        borderBrush ?: if (borderColor == GlassBorderHigh || borderColor == GlassBorderMedium) {
-            Brush.linearGradient(
-                colors = LiquidGlassBorderGradient,
-                start = Offset.Zero,
-                end = Offset.Infinite
-            )
-        } else {
-            Brush.linearGradient(
-                colors = listOf(
-                    Color.White.copy(alpha = 0.72f),
-                    borderColor.copy(alpha = 0.65f),
-                    CyanAccent.copy(alpha = 0.20f),
-                    borderColor.copy(alpha = 0.48f)
-                ),
-                start = Offset.Zero,
-                end = Offset.Infinite
-            )
-        }
+    val isNeutralBorder = borderColor == GlassBorderHigh || borderColor == GlassBorderMedium || borderColor == GlassBorderLow
+    val resolvedBorderBrush = remember(borderColor, borderBrush, isNeutralBorder) {
+        borderBrush ?: SolidColor(borderColor)
     }
+    val borderWidth = if (isNeutralBorder) 1.dp else 1.35.dp
 
     val liquidBackgroundBrush = remember(backgroundColor, backgroundBrush) {
-        backgroundBrush ?: if (backgroundColor == GlassSurfaceHigh || backgroundColor == GlassSurfaceMedium || backgroundColor == GlassSurfaceLow) {
-            Brush.verticalGradient(LiquidGlassBodyGradient)
-        } else {
-            Brush.verticalGradient(
-                listOf(
-                    Color.White.copy(alpha = 0.10f),
-                    backgroundColor.copy(alpha = 0.22f),
-                    backgroundColor.copy(alpha = 0.08f),
-                    backgroundColor.copy(alpha = 0.16f)
-                )
-            )
-        }
+        backgroundBrush ?: SolidColor(backgroundColor)
     }
 
     val baseModifier = if (onClick != null) {
         modifier
-            .shadow(elevation = 12.dp, shape = cardShape, spotColor = Color.Black.copy(alpha = 0.42f), ambientColor = Color.Black.copy(alpha = 0.25f))
+            .shadow(elevation = 10.dp, shape = cardShape, spotColor = Color.Black.copy(alpha = 0.36f), ambientColor = Color.Black.copy(alpha = 0.22f))
             .clip(cardShape)
             .clickable(onClick = onClick)
     } else {
         modifier
-            .shadow(elevation = 12.dp, shape = cardShape, spotColor = Color.Black.copy(alpha = 0.42f), ambientColor = Color.Black.copy(alpha = 0.25f))
+            .shadow(elevation = 10.dp, shape = cardShape, spotColor = Color.Black.copy(alpha = 0.36f), ambientColor = Color.Black.copy(alpha = 0.22f))
             .clip(cardShape)
     }
 
     Box(
         modifier = baseModifier
             .background(liquidBackgroundBrush)
-            .border(BorderStroke(1.1.dp, resolvedBorderBrush), shape = cardShape)
+            .border(BorderStroke(borderWidth, resolvedBorderBrush), shape = cardShape)
     ) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color.White.copy(alpha = 0.13f),
-                            Color.White.copy(alpha = 0.02f),
-                            Color.Transparent
-                        ),
-                        endY = 140f
-                    )
-                )
-        )
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .padding(1.dp)
-                .border(
-                    BorderStroke(
-                        0.75.dp,
-                        Brush.verticalGradient(
-                            listOf(
-                                Color.White.copy(alpha = 0.22f),
-                                Color.Transparent,
-                                Color.White.copy(alpha = 0.08f)
-                            )
-                        )
-                    ),
-                    shape = innerBevelShape
-                )
-        )
         content()
     }
 }
@@ -313,48 +256,19 @@ fun FrostedGlassButton(
     testTag: String = "glass_button"
 ) {
     val buttonShape = RoundedCornerShape(16.dp)
-    val innerBevelShape = RoundedCornerShape(15.dp)
-    val borderBrush = if (isPrimary) {
-        Brush.linearGradient(
-            colors = listOf(
-                Color.White.copy(alpha = 0.84f),
-                accentColor.copy(alpha = 0.78f),
-                CyanAccent.copy(alpha = 0.32f),
-                accentColor.copy(alpha = 0.48f)
-            ),
-            start = Offset.Zero,
-            end = Offset.Infinite
-        )
-    } else {
-        Brush.linearGradient(
-            colors = listOf(
-                Color.White.copy(alpha = 0.50f),
-                PurpleSoft.copy(alpha = 0.25f),
-                Color.White.copy(alpha = 0.16f)
-            ),
-            start = Offset.Zero,
-            end = Offset.Infinite
-        )
-    }
-    val bodyBrush = if (!enabled) {
-        Brush.verticalGradient(listOf(Color(0x22334155), Color(0x181E293B)))
+    val resolvedBorderColor = if (!enabled) {
+        GlassBorderLow
     } else if (isPrimary) {
-        Brush.verticalGradient(
-            listOf(
-                Color.White.copy(alpha = 0.26f),
-                accentColor.copy(alpha = 0.54f),
-                CyanAccent.copy(alpha = 0.18f),
-                accentColor.copy(alpha = 0.40f)
-            )
-        )
+        lerp(accentColor, Color.White, 0.22f).copy(alpha = 0.86f)
     } else {
-        Brush.verticalGradient(
-            listOf(
-                Color.White.copy(alpha = 0.12f),
-                GlassSurfaceLow,
-                Color.White.copy(alpha = 0.05f)
-            )
-        )
+        GlassBorderHigh
+    }
+    val resolvedBodyColor = if (!enabled) {
+        Color(0x22334155)
+    } else if (isPrimary) {
+        accentColor.copy(alpha = 0.38f)
+    } else {
+        GlassSurfaceMedium
     }
     val textColor = if (isPrimary) Color.White else TextPrimary
 
@@ -365,10 +279,10 @@ fun FrostedGlassButton(
             .testTag(testTag)
             .height(54.dp)
             .shadow(
-                elevation = if (isPrimary && enabled) 14.dp else 0.dp,
+                elevation = if (isPrimary && enabled) 12.dp else 0.dp,
                 shape = buttonShape,
-                spotColor = accentColor.copy(alpha = 0.50f),
-                ambientColor = accentColor.copy(alpha = 0.32f)
+                spotColor = accentColor.copy(alpha = 0.45f),
+                ambientColor = accentColor.copy(alpha = 0.28f)
             ),
         shape = buttonShape,
         contentPadding = PaddingValues(0.dp),
@@ -376,37 +290,14 @@ fun FrostedGlassButton(
             containerColor = Color.Transparent,
             disabledContainerColor = Color.Transparent
         ),
-        border = BorderStroke(
-            1.15.dp,
-            if (enabled) borderBrush else Brush.linearGradient(listOf(Color(0x1AFFFFFF), Color(0x0DFFFFFF)))
-        )
+        border = BorderStroke(1.2.dp, resolvedBorderColor)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(bodyBrush),
+                .background(resolvedBodyColor),
             contentAlignment = Alignment.Center
         ) {
-            if (enabled) {
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .padding(1.dp)
-                        .border(
-                            BorderStroke(
-                                0.75.dp,
-                                Brush.verticalGradient(
-                                    listOf(
-                                        Color.White.copy(alpha = if (isPrimary) 0.34f else 0.20f),
-                                        Color.Transparent,
-                                        Color.White.copy(alpha = 0.10f)
-                                    )
-                                )
-                            ),
-                            shape = innerBevelShape
-                        )
-                )
-            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
@@ -611,30 +502,8 @@ fun FrostedHeader(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                Color.White.copy(alpha = 0.18f),
-                                Color.White.copy(alpha = 0.06f)
-                            )
-                        )
-                    )
-                    .border(
-                        BorderStroke(
-                            1.dp,
-                            Brush.linearGradient(
-                                colors = listOf(
-                                    Color.White.copy(alpha = 0.65f),
-                                    PurpleLight.copy(alpha = 0.38f),
-                                    CyanAccent.copy(alpha = 0.22f),
-                                    Color.White.copy(alpha = 0.20f)
-                                ),
-                                start = Offset.Zero,
-                                end = Offset.Infinite
-                            )
-                        ),
-                        CircleShape
-                    )
+                    .background(GlassSurfaceHigh)
+                    .border(BorderStroke(1.dp, GlassBorderHigh), CircleShape)
                     .clickable(onClick = onActionClick),
                 contentAlignment = Alignment.Center
             ) {
@@ -669,50 +538,16 @@ fun LiquidGlassToggle(
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "liquid_toggle_scale"
     )
-    val activeAlpha by animateFloatAsState(
-        targetValue = if (selected) 1f else 0f,
+    val bodyColor by animateColorAsState(
+        targetValue = if (selected) accentColor.copy(alpha = 0.30f) else GlassSurfaceMedium,
         animationSpec = tween(durationMillis = 200),
-        label = "liquid_toggle_alpha"
+        label = "liquid_toggle_body"
     )
-
-    val clearBodyBrush = Brush.verticalGradient(
-        listOf(
-            Color.White.copy(alpha = 0.09f),
-            GlassSurfaceLow,
-            Color.White.copy(alpha = 0.03f)
-        )
+    val borderColor by animateColorAsState(
+        targetValue = if (selected) lerp(accentColor, Color.White, 0.20f).copy(alpha = 0.88f) else GlassBorderMedium,
+        animationSpec = tween(durationMillis = 200),
+        label = "liquid_toggle_border"
     )
-    val tintedBodyBrush = Brush.verticalGradient(
-        listOf(
-            Color.White.copy(alpha = 0.24f * activeAlpha),
-            accentColor.copy(alpha = 0.46f * activeAlpha),
-            CyanAccent.copy(alpha = 0.16f * activeAlpha),
-            accentColor.copy(alpha = 0.30f * activeAlpha)
-        )
-    )
-
-    val borderBrush = if (selected) {
-        Brush.linearGradient(
-            colors = listOf(
-                Color.White.copy(alpha = 0.85f),
-                accentColor.copy(alpha = 0.80f),
-                CyanAccent.copy(alpha = 0.34f),
-                accentColor.copy(alpha = 0.50f)
-            ),
-            start = Offset.Zero,
-            end = Offset.Infinite
-        )
-    } else {
-        Brush.linearGradient(
-            colors = listOf(
-                Color.White.copy(alpha = 0.34f),
-                GlassBorderLow,
-                Color.White.copy(alpha = 0.14f)
-            ),
-            start = Offset.Zero,
-            end = Offset.Infinite
-        )
-    }
 
     val interactiveModifier = if (onClick != null) {
         val minMod = if (enforceMinTouchTarget) Modifier.minimumInteractiveComponentSize() else Modifier
@@ -724,8 +559,8 @@ fun LiquidGlassToggle(
                     Modifier.shadow(
                         elevation = 8.dp,
                         shape = shape,
-                        spotColor = accentColor.copy(alpha = 0.45f),
-                        ambientColor = Color.Black.copy(alpha = 0.30f)
+                        spotColor = accentColor.copy(alpha = 0.42f),
+                        ambientColor = Color.Black.copy(alpha = 0.28f)
                     )
                 } else {
                     Modifier
@@ -745,7 +580,7 @@ fun LiquidGlassToggle(
                     Modifier.shadow(
                         elevation = 4.dp,
                         shape = shape,
-                        spotColor = accentColor.copy(alpha = 0.38f),
+                        spotColor = accentColor.copy(alpha = 0.35f),
                         ambientColor = Color.Black.copy(alpha = 0.20f)
                     )
                 } else {
@@ -758,24 +593,10 @@ fun LiquidGlassToggle(
     Box(
         modifier = interactiveModifier
             .alpha(if (enabled) 1f else 0.45f)
-            .background(clearBodyBrush, shape)
-            .background(tintedBodyBrush, shape)
-            .border(BorderStroke(if (selected) 1.15.dp else 0.9.dp, borderBrush), shape),
+            .background(bodyColor, shape)
+            .border(BorderStroke(if (selected) 1.25.dp else 1.dp, borderColor), shape),
         contentAlignment = contentAlignment
     ) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color.White.copy(alpha = if (selected) 0.22f else 0.08f),
-                            Color.Transparent
-                        ),
-                        endY = 60f
-                    )
-                )
-        )
         Box(
             modifier = Modifier.padding(contentPadding),
             contentAlignment = contentAlignment,
@@ -791,40 +612,23 @@ fun LiquidGlassRadioIndicator(
     accentColor: Color = PurplePrimary
 ) {
     val ringColor by animateColorAsState(
-        targetValue = if (selected) accentColor else Color.White.copy(alpha = 0.35f),
+        targetValue = if (selected) lerp(accentColor, Color.White, 0.20f).copy(alpha = 0.90f) else Color.White.copy(alpha = 0.35f),
         animationSpec = tween(durationMillis = 180),
         label = "radio_ring_color"
+    )
+    val fillColor by animateColorAsState(
+        targetValue = if (selected) accentColor.copy(alpha = 0.36f) else GlassSurfaceLow,
+        animationSpec = tween(durationMillis = 180),
+        label = "radio_fill_color"
     )
     Box(
         modifier = modifier
             .size(20.dp)
             .clip(CircleShape)
-            .background(
-                if (selected) {
-                    Brush.verticalGradient(
-                        listOf(
-                            Color.White.copy(alpha = 0.26f),
-                            accentColor.copy(alpha = 0.55f),
-                            CyanAccent.copy(alpha = 0.22f)
-                        )
-                    )
-                } else {
-                    Brush.verticalGradient(
-                        listOf(
-                            Color.White.copy(alpha = 0.08f),
-                            GlassSurfaceLow
-                        )
-                    )
-                }
-            )
+            .background(fillColor)
             .border(
                 width = if (selected) 1.3.dp else 1.dp,
-                brush = Brush.linearGradient(
-                    listOf(
-                        Color.White.copy(alpha = if (selected) 0.85f else 0.35f),
-                        ringColor
-                    )
-                ),
+                color = ringColor,
                 shape = CircleShape
             ),
         contentAlignment = Alignment.Center
@@ -834,14 +638,7 @@ fun LiquidGlassRadioIndicator(
                 modifier = Modifier
                     .size(8.dp)
                     .clip(CircleShape)
-                    .background(
-                        Brush.radialGradient(
-                            listOf(
-                                Color.White,
-                                Color.White.copy(alpha = 0.85f)
-                            )
-                        )
-                    )
+                    .background(Color.White.copy(alpha = 0.95f))
             )
         }
     }
@@ -862,10 +659,15 @@ fun LiquidGlassSwitch(
         animationSpec = spring(dampingRatio = 0.72f, stiffness = 420f),
         label = "liquid_switch_thumb"
     )
-    val fluidAlpha by animateFloatAsState(
-        targetValue = if (checked) 1f else 0f,
+    val trackColor by animateColorAsState(
+        targetValue = if (checked) activeColor.copy(alpha = 0.36f) else GlassSurfaceMedium,
         animationSpec = tween(durationMillis = 200),
-        label = "liquid_switch_fluid"
+        label = "liquid_switch_track"
+    )
+    val trackBorderColor by animateColorAsState(
+        targetValue = if (checked) lerp(activeColor, Color.White, 0.20f).copy(alpha = 0.90f) else GlassBorderHigh,
+        animationSpec = tween(durationMillis = 200),
+        label = "liquid_switch_border"
     )
 
     val trackWidth = 56.dp
@@ -873,29 +675,6 @@ fun LiquidGlassSwitch(
     val thumbSize = 26.dp
     val thumbTravelPx = with(density) { (trackWidth - thumbSize - 6.dp).toPx() }
     val thumbOffsetPx = (thumbProgress * thumbTravelPx).roundToInt()
-
-    val trackBorderBrush = if (checked) {
-        Brush.linearGradient(
-            colors = listOf(
-                Color.White.copy(alpha = 0.85f),
-                activeColor.copy(alpha = 0.85f),
-                CyanAccent.copy(alpha = 0.38f),
-                activeColor.copy(alpha = 0.52f)
-            ),
-            start = Offset.Zero,
-            end = Offset.Infinite
-        )
-    } else {
-        Brush.linearGradient(
-            colors = listOf(
-                Color.White.copy(alpha = 0.42f),
-                GlassBorderLow,
-                Color.White.copy(alpha = 0.16f)
-            ),
-            start = Offset.Zero,
-            end = Offset.Infinite
-        )
-    }
 
     val baseModifier = if (testTag != null) modifier.testTag(testTag) else modifier
 
@@ -919,103 +698,46 @@ fun LiquidGlassSwitch(
                         Modifier.shadow(
                             elevation = 8.dp,
                             shape = CircleShape,
-                            spotColor = activeColor.copy(alpha = 0.48f),
-                            ambientColor = Color.Black.copy(alpha = 0.30f)
+                            spotColor = activeColor.copy(alpha = 0.45f),
+                            ambientColor = Color.Black.copy(alpha = 0.28f)
                         )
                     } else {
                         Modifier
                     }
                 )
                 .clip(CircleShape)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            Color.White.copy(alpha = 0.11f),
-                            GlassSurfaceLow,
-                            Color.White.copy(alpha = 0.04f)
-                        )
-                    )
-                )
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            Color.White.copy(alpha = 0.24f * fluidAlpha),
-                            activeColor.copy(alpha = 0.55f * fluidAlpha),
-                            CyanAccent.copy(alpha = 0.20f * fluidAlpha),
-                            activeColor.copy(alpha = 0.38f * fluidAlpha)
-                        )
-                    )
-                )
-                .border(BorderStroke(1.15.dp, trackBorderBrush), CircleShape),
+                .background(trackColor)
+                .border(BorderStroke(1.25.dp, trackBorderColor), CircleShape),
             contentAlignment = Alignment.CenterStart
         ) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .padding(1.dp)
-                    .border(
-                        BorderStroke(
-                            0.75.dp,
-                            Brush.verticalGradient(
-                                listOf(
-                                    Color.White.copy(alpha = if (checked) 0.34f else 0.18f),
-                                    Color.Transparent,
-                                    Color.White.copy(alpha = 0.08f)
-                                )
-                            )
-                        ),
-                        CircleShape
-                    )
-            )
-
             Box(
                 modifier = Modifier
                     .padding(start = 3.dp)
                     .offset { IntOffset(thumbOffsetPx, 0) }
                     .size(thumbSize)
                     .shadow(
-                        elevation = 6.dp,
+                        elevation = 5.dp,
                         shape = CircleShape,
-                        spotColor = if (checked) activeColor.copy(alpha = 0.55f) else Color.Black.copy(alpha = 0.45f),
-                        ambientColor = Color.Black.copy(alpha = 0.35f)
+                        spotColor = if (checked) activeColor.copy(alpha = 0.50f) else Color.Black.copy(alpha = 0.40f),
+                        ambientColor = Color.Black.copy(alpha = 0.30f)
                     )
                     .clip(CircleShape)
                     .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                Color.White.copy(alpha = 0.96f),
-                                Color.White.copy(alpha = 0.78f),
-                                if (checked) activeColor.copy(alpha = 0.28f) else Color(0xFFD6E0EF)
-                            )
-                        )
+                        if (checked) {
+                            lerp(Color.White, activeColor, 0.14f).copy(alpha = 0.94f)
+                        } else {
+                            Color.White.copy(alpha = 0.88f)
+                        }
                     )
                     .border(
                         BorderStroke(
                             1.dp,
-                            Brush.linearGradient(
-                                listOf(
-                                    Color.White,
-                                    if (checked) activeColor.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.45f)
-                                )
-                            )
+                            if (checked) lerp(activeColor, Color.White, 0.35f) else Color.White.copy(alpha = 0.70f)
                         ),
                         CircleShape
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    Color.White.copy(alpha = 0.45f),
-                                    Color.Transparent
-                                ),
-                                endY = 28f
-                            )
-                        )
-                )
                 if (checked) {
                     Icon(
                         imageVector = Icons.Filled.Check,
@@ -1047,30 +769,16 @@ fun LiquidGlassDialogButton(
         label = "liquid_glass_btn_scale"
     )
 
-    val borderBrush = if (enabled) {
-        Brush.linearGradient(
-            colors = listOf(
-                Color.White.copy(alpha = if (isPressed) 0.85f else 0.65f),
-                accentColor.copy(alpha = if (isPressed) 0.88f else 0.58f),
-                CyanAccent.copy(alpha = if (isPressed) 0.38f else 0.18f),
-                accentColor.copy(alpha = if (isPressed) 0.55f else 0.30f)
-            ),
-            start = Offset.Zero,
-            end = Offset.Infinite
-        )
+    val borderColor = if (enabled) {
+        lerp(accentColor, Color.White, 0.22f).copy(alpha = if (isPressed) 0.92f else 0.74f)
     } else {
-        Brush.verticalGradient(
-            listOf(
-                Color.White.copy(alpha = 0.15f),
-                Color.White.copy(alpha = 0.05f)
-            )
-        )
+        GlassBorderLow
     }
 
     val backgroundColor = if (enabled) {
-        if (isPressed) accentColor.copy(alpha = 0.28f) else accentColor.copy(alpha = 0.15f)
+        if (isPressed) accentColor.copy(alpha = 0.30f) else accentColor.copy(alpha = 0.18f)
     } else {
-        Color.White.copy(alpha = 0.04f)
+        Color.White.copy(alpha = 0.05f)
     }
 
     Surface(
@@ -1081,23 +789,13 @@ fun LiquidGlassDialogButton(
         enabled = enabled,
         shape = shape,
         color = backgroundColor,
-        border = BorderStroke(1.dp, borderBrush),
+        border = BorderStroke(1.1.dp, borderColor),
         interactionSource = interactionSource
     ) {
         CompositionLocalProvider(
             LocalContentColor provides if (enabled) accentColor else TextMuted
         ) {
-            Box(
-                modifier = Modifier.background(
-                    Brush.verticalGradient(
-                        listOf(
-                            Color.White.copy(alpha = if (enabled) 0.12f else 0f),
-                            Color.Transparent
-                        )
-                    )
-                ),
-                contentAlignment = Alignment.Center
-            ) {
+            Box(contentAlignment = Alignment.Center) {
                 Row(
                     modifier = Modifier.padding(contentPadding),
                     horizontalArrangement = Arrangement.Center,
@@ -1135,27 +833,9 @@ fun LiquidGlassAlertDialog(
                 ambientColor = Color.Black.copy(alpha = 0.75f)
             )
             .clip(shape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        Color.White.copy(alpha = 0.08f),
-                        Color.Transparent,
-                        Color.White.copy(alpha = 0.03f)
-                    )
-                )
-            )
             .border(
                 borderStrokeWidth,
-                Brush.linearGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = 0.72f),
-                        accentColor.copy(alpha = 0.65f),
-                        CyanAccent.copy(alpha = 0.25f),
-                        accentColor.copy(alpha = 0.42f)
-                    ),
-                    start = Offset.Zero,
-                    end = Offset.Infinite
-                ),
+                lerp(accentColor, Color.White, 0.22f).copy(alpha = 0.76f),
                 shape
             ),
         dismissButton = dismissButton,
@@ -1285,13 +965,8 @@ fun LiquidGlassHoldButton(
             shape = shape,
             color = if (isHolding) accentColor.copy(alpha = 0.16f) else accentColor.copy(alpha = 0.08f),
             border = BorderStroke(
-                width = if (isHolding) 1.5.dp else 1.dp,
-                brush = Brush.verticalGradient(
-                    listOf(
-                        accentColor.copy(alpha = if (isHolding) 0.85f else 0.45f),
-                        accentColor.copy(alpha = if (isHolding) 0.50f else 0.20f)
-                    )
-                )
+                width = if (isHolding) 1.5.dp else 1.1.dp,
+                color = accentColor.copy(alpha = if (isHolding) 0.85f else 0.50f)
             )
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {

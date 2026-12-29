@@ -613,26 +613,8 @@ private fun RadarPill(
     Box(
         modifier = modifier
             .clip(pillShape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        Color.White.copy(alpha = 0.12f),
-                        color.copy(alpha = 0.06f),
-                        Color.White.copy(alpha = 0.03f)
-                    )
-                )
-            )
-            .border(
-                0.8.dp,
-                Brush.linearGradient(
-                    listOf(
-                        Color.White.copy(alpha = 0.55f),
-                        color.copy(alpha = 0.40f),
-                        Color.White.copy(alpha = 0.14f)
-                    )
-                ),
-                pillShape
-            )
+            .background(color.copy(alpha = 0.12f))
+            .border(1.dp, color.copy(alpha = 0.45f), pillShape)
             .padding(horizontal = 6.dp, vertical = 3.dp),
         contentAlignment = Alignment.Center
     ) {

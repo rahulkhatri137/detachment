@@ -53,12 +53,13 @@ import com.rk.detachment.ui.components.AppIconView
 import com.rk.detachment.ui.components.FrostedBadge
 import com.rk.detachment.ui.components.FrostedGlassCard
 import com.rk.detachment.ui.components.LiquidGlassSwitch
+import com.rk.detachment.ui.components.LiquidGlassToggle
 import com.rk.detachment.ui.components.RadialGlassBackground
 import com.rk.detachment.ui.theme.AmberAccent
 import com.rk.detachment.ui.theme.EmeraldAccent
 import com.rk.detachment.ui.theme.FrostedBackgroundDarker
 import com.rk.detachment.ui.theme.GlassBorderHigh
-import com.rk.detachment.ui.theme.GlassBorderLow
+import com.rk.detachment.ui.theme.GlassBorderMedium
 import com.rk.detachment.ui.theme.GlassSurfaceHigh
 import com.rk.detachment.ui.theme.RoseAccent
 import com.rk.detachment.ui.theme.TextPrimary
@@ -317,57 +318,59 @@ fun DistractionShieldScreen(
             }
 
             item(key = "section_title") {
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    LiquidGlassToggle(
+                        selected = uiState.isDelayForDistractingApps,
+                        onClick = { onToggleDelayForDistractingApps(!uiState.isDelayForDistractingApps) },
+                        accentColor = AmberAccent,
+                        shape = RoundedCornerShape(16.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                        contentAlignment = Alignment.CenterStart,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("delay_for_distracting_badge_toggle")
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 10.dp)
+                            ) {
+                                Text(
+                                    text = "Delay Distracting Apps",
+                                    color = if (uiState.isDelayForDistractingApps) Color.White else TextPrimary,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "Automatically pause Distracting apps",
+                                    color = TextSecondary,
+                                    fontSize = 11.sp,
+                                    lineHeight = 15.sp
+                                )
+                            }
+                            LiquidGlassSwitch(
+                                checked = uiState.isDelayForDistractingApps,
+                                onCheckedChange = { onToggleDelayForDistractingApps(it) },
+                                activeColor = AmberAccent,
+                                testTag = "delay_for_distracting_switch"
+                            )
+                        }
+                    }
+
                     FrostedBadge(
                         text = "Shielded Apps ${shieldedCount}",
                         color = AmberAccent,
                         backgroundColor = AmberAccent.copy(alpha = 0.20f),
-                        borderColor = AmberAccent.copy(alpha = 0.35f)
+                        borderColor = AmberAccent.copy(alpha = 0.45f)
                     )
-
-                    Surface(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .clickable { onToggleDelayForDistractingApps(!uiState.isDelayForDistractingApps) }
-                            .testTag("delay_for_distracting_badge_toggle"),
-                        shape = RoundedCornerShape(6.dp),
-                        color = if (uiState.isDelayForDistractingApps) AmberAccent.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.05f),
-                        border = BorderStroke(
-                            0.8.dp,
-                            if (uiState.isDelayForDistractingApps) AmberAccent.copy(alpha = 0.35f) else GlassBorderHigh.copy(alpha = 0.2f)
-                        )
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 2.dp)
-                        ) {
-                            Text(
-                                text = "Delay Distracting Apps",
-                                color = if (uiState.isDelayForDistractingApps) AmberAccent else TextSecondary,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.4.sp
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Box(
-                                modifier = Modifier.size(width = 32.dp, height = 22.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                LiquidGlassSwitch(
-                                    checked = uiState.isDelayForDistractingApps,
-                                    onCheckedChange = { onToggleDelayForDistractingApps(it) },
-                                    activeColor = AmberAccent,
-                                    modifier = Modifier
-                                        .scale(0.65f)
-                                        .testTag("delay_for_distracting_switch")
-                                )
-                            }
-                        }
-                    }
                 }
             }
 
@@ -378,22 +381,33 @@ fun DistractionShieldScreen(
                 val isLocked = if (isEssential) false else app.isCurrentlyLocked()
 
                 val targetBorderColor = when {
-                    isEssential -> EmeraldAccent.copy(alpha = 0.50f)
-                    isLocked -> RoseAccent.copy(alpha = 0.50f)
-                    isShieldActive -> AmberAccent.copy(alpha = 0.50f)
-                    else -> GlassBorderLow
+                    isEssential -> EmeraldAccent.copy(alpha = 0.82f)
+                    isLocked -> RoseAccent.copy(alpha = 0.82f)
+                    isShieldActive -> AmberAccent.copy(alpha = 0.82f)
+                    else -> GlassBorderMedium
+                }
+                val targetBgColor = when {
+                    isEssential -> EmeraldAccent.copy(alpha = 0.14f)
+                    isLocked -> RoseAccent.copy(alpha = 0.14f)
+                    isShieldActive -> AmberAccent.copy(alpha = 0.14f)
+                    else -> GlassSurfaceHigh
                 }
                 val animatedCardBorderColor by animateColorAsState(
                     targetValue = targetBorderColor,
                     animationSpec = tween(durationMillis = 350),
                     label = "shield_row_border"
                 )
+                val animatedCardBgColor by animateColorAsState(
+                    targetValue = targetBgColor,
+                    animationSpec = tween(durationMillis = 350),
+                    label = "shield_row_bg"
+                )
 
                 FrostedGlassCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("distraction_row_${app.packageName.replace(".", "_")}"),
-                    backgroundColor = GlassSurfaceHigh,
+                    backgroundColor = animatedCardBgColor,
                     borderColor = animatedCardBorderColor
                 ) {
                     Row(

@@ -583,22 +583,33 @@ fun AppLimitsScreen(
                 val isExceeded = if (isEssential) false else app.isLimitExceeded
 
                 val targetBorderColor = when {
-                    isEssential -> EmeraldAccent.copy(alpha = 0.50f)
-                    isLocked -> RoseAccent.copy(alpha = 0.50f)
-                    isShieldActive -> AmberAccent.copy(alpha = 0.50f)
-                    else -> GlassBorderLow
+                    isEssential -> EmeraldAccent.copy(alpha = 0.82f)
+                    isLocked -> RoseAccent.copy(alpha = 0.82f)
+                    isShieldActive -> AmberAccent.copy(alpha = 0.82f)
+                    else -> GlassBorderMedium
+                }
+                val targetBgColor = when {
+                    isEssential -> EmeraldAccent.copy(alpha = 0.14f)
+                    isLocked -> RoseAccent.copy(alpha = 0.14f)
+                    isShieldActive -> AmberAccent.copy(alpha = 0.14f)
+                    else -> GlassSurfaceHigh
                 }
                 val animatedCardBorderColor by animateColorAsState(
                     targetValue = targetBorderColor,
                     animationSpec = tween(durationMillis = 350),
                     label = "app_limit_card_border"
                 )
+                val animatedCardBgColor by animateColorAsState(
+                    targetValue = targetBgColor,
+                    animationSpec = tween(durationMillis = 350),
+                    label = "app_limit_card_bg"
+                )
 
                 FrostedGlassCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("limit_card_${app.packageName.replace(".", "_")}"),
-                    backgroundColor = GlassSurfaceHigh,
+                    backgroundColor = animatedCardBgColor,
                     borderColor = animatedCardBorderColor
                 ) {
                     Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {

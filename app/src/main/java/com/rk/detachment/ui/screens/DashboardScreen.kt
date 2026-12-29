@@ -224,33 +224,13 @@ fun DashboardScreen(
             }
 
             item(key = "screen_time_meter") {
-                val purpleCardBackground = remember {
-                    Brush.verticalGradient(
-                        listOf(
-                            PurplePrimary.copy(alpha = 0.38f),
-                            PurplePrimary.copy(alpha = 0.16f),
-                            Color(0x331E0836)
-                        )
-                    )
-                }
-                val purpleCardBorder = remember {
-                    Brush.linearGradient(
-                        listOf(
-                            Color.White.copy(alpha = 0.72f),
-                            PurpleLight.copy(alpha = 0.48f),
-                            CyanAccent.copy(alpha = 0.24f),
-                            PurplePrimary.copy(alpha = 0.35f)
-                        )
-                    )
-                }
-
                 FrostedGlassCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("screen_time_meter_card"),
                     cornerRadius = 24.dp,
-                    backgroundBrush = purpleCardBackground,
-                    borderBrush = purpleCardBorder,
+                    backgroundColor = PurplePrimary.copy(alpha = 0.22f),
+                    borderColor = PurpleLight.copy(alpha = 0.65f),
                     onClick = onNavigateToConsciousness
                 ) {
                     Column(
@@ -696,15 +676,26 @@ fun AppUsageGlassTile(
     val usagePercent = if (!isEssential && limit > 0) (used.toFloat() / limit.toFloat()).coerceIn(0f, 1f) else 0f
 
     val targetBorderColor = when {
-        isEssential -> EmeraldAccent.copy(alpha = 0.50f)
-        isLocked -> RoseAccent.copy(alpha = 0.50f)
-        isShieldActive -> AmberAccent.copy(alpha = 0.50f)
-        else -> GlassBorderLow
+        isEssential -> EmeraldAccent.copy(alpha = 0.82f)
+        isLocked -> RoseAccent.copy(alpha = 0.82f)
+        isShieldActive -> AmberAccent.copy(alpha = 0.82f)
+        else -> GlassBorderMedium
+    }
+    val targetBgColor = when {
+        isEssential -> EmeraldAccent.copy(alpha = 0.14f)
+        isLocked -> RoseAccent.copy(alpha = 0.14f)
+        isShieldActive -> AmberAccent.copy(alpha = 0.14f)
+        else -> GlassSurfaceLow
     }
     val animatedBorderColor by animateColorAsState(
         targetValue = targetBorderColor,
         animationSpec = tween(durationMillis = 350),
         label = "dashboard_app_tile_border"
+    )
+    val animatedBgColor by animateColorAsState(
+        targetValue = targetBgColor,
+        animationSpec = tween(durationMillis = 350),
+        label = "dashboard_app_tile_bg"
     )
 
     FrostedGlassCard(
@@ -713,7 +704,7 @@ fun AppUsageGlassTile(
             .clickable(onClick = onOpenApp)
             .testTag("app_tile_${app.packageName.replace(".", "_")}"),
         cornerRadius = 18.dp,
-        backgroundColor = GlassSurfaceLow,
+        backgroundColor = animatedBgColor,
         borderColor = animatedBorderColor
     ) {
         Row(

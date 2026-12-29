@@ -175,16 +175,27 @@ object HeadsUpNotchPillManager {
         packageName: String,
         appName: String,
         minutesUsed: Int,
-        windowManagerOverride: WindowManager? = null
+        windowManagerOverride: WindowManager? = null,
+        allowNotificationFallback: Boolean = true
     ) {
         mainHandler.post {
-            _currentPillState.value = HeadsUpPillData(packageName, appName, minutesUsed)
-
             dismissRunnable?.let { mainHandler.removeCallbacks(it) }
 
             triggerHapticPulse(context)
 
-            showWindowManagerOverlay(context, packageName, appName, minutesUsed, windowManagerOverride)
+            val attachedOverlay = showWindowManagerOverlay(
+                context,
+                packageName,
+                appName,
+                minutesUsed,
+                windowManagerOverride,
+                allowNotificationFallback
+            )
+            _currentPillState.value = if (attachedOverlay) {
+                null
+            } else {
+                HeadsUpPillData(packageName, appName, minutesUsed)
+            }
 
             dismissRunnable = Runnable {
                 dismissPill()
@@ -217,8 +228,9 @@ object HeadsUpNotchPillManager {
         packageName: String,
         appName: String,
         minutesUsed: Int,
-        windowManagerOverride: WindowManager? = null
-    ) {
+        windowManagerOverride: WindowManager? = null,
+        allowNotificationFallback: Boolean = true
+    ): Boolean {
         removeOverlayView(immediate = true)
 
         val wmList = mutableListOf<Pair<WindowManager, Int>>()
@@ -322,9 +334,10 @@ object HeadsUpNotchPillManager {
             }
         }
 
-        if (!attachedSuccessfully) {
+        if (!attachedSuccessfully && allowNotificationFallback) {
             showNotificationFallback(context, packageName, appName, minutesUsed)
         }
+        return attachedSuccessfully
     }
 
     private fun showNotificationFallback(
