@@ -133,7 +133,10 @@ class DetachmentViewModel(application: Application) : AndroidViewModel(applicati
 
         viewModelScope.launch {
             repository.allApps.collect { apps ->
-                val filtered = apps.filter { !AppManagerHelper.isLauncherOrSystemPackage(it.packageName, emptySet(), application) }
+                val filtered = apps.filter {
+                    !AppManagerHelper.isLauncherOrSystemPackage(it.packageName, emptySet(), application) &&
+                        !it.isSystemCategory
+                }
                 _uiState.value = _uiState.value.copy(allApps = filtered)
                 updateConsciousnessData()
             }
@@ -413,7 +416,13 @@ class DetachmentViewModel(application: Application) : AndroidViewModel(applicati
     fun updateAppCategory(packageName: String, category: String) {
         viewModelScope.launch {
             repository.updateAppCategory(packageName, category)
-            showMessage("Updated category to $category")
+            if (category.equals("System", ignoreCase = true)) {
+                com.rk.detachment.util.TemporaryUnlockManager.removeUnlock(packageName)
+                com.rk.detachment.util.TemporaryUnlockManager.endDelaySession(packageName)
+                showMessage("Moved to System — excluded from limits & overlays")
+            } else {
+                showMessage("Updated category to $category")
+            }
             updateConsciousnessData()
         }
     }

@@ -19,6 +19,9 @@ data class AppLimitEntity(
     val todayOpens: Int = 0,
     val isHardMode: Boolean = false
 ) {
+    val isSystemCategory: Boolean
+        get() = category.equals("System", ignoreCase = true)
+
     val isLimitExceeded: Boolean
         get() = !isEssential && dailyLimitMinutes > 0 && usedTodayMinutes >= dailyLimitMinutes
 

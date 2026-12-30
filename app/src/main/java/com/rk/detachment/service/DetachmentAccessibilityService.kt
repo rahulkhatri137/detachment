@@ -186,7 +186,8 @@ class DetachmentAccessibilityService : AccessibilityService() {
     }
 
     private fun isExcludedOrSystem(packageName: String): Boolean {
-        return AppManagerHelper.isExcludedOrSystemPackage(packageName, getCachedLauncherPackages(), applicationContext)
+        return AppManagerHelper.isExcludedOrSystemPackage(packageName, getCachedLauncherPackages(), applicationContext) ||
+            cachedAppsMap[packageName]?.isSystemCategory == true
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -226,6 +227,12 @@ class DetachmentAccessibilityService : AccessibilityService() {
 
         if (isBlackoutActive) {
             if (isSystemUiOrSpecial(packageName)) {
+                return
+            }
+            if (isExcludedOrSystem(packageName)) {
+                PomodoroManager.setOverlayHidden(true)
+                stopActiveAppMonitoring()
+                currentForegroundPackage = packageName
                 return
             }
             val checkApp = cachedAppsMap[packageName]
@@ -412,7 +419,12 @@ class DetachmentAccessibilityService : AccessibilityService() {
     private suspend fun evaluateAndEnforceApp(packageName: String, isNewLaunch: Boolean) {
         val db = database ?: AppDatabase.getDatabase(applicationContext, serviceScope)
         if (isExcludedOrSystem(packageName)) {
-            db.appLimitDao().deleteApp(packageName)
+            val isUserSystem = cachedAppsMap[packageName]?.isSystemCategory == true ||
+                db.appLimitDao().getAppByPackage(packageName)?.isSystemCategory == true
+            if (!isUserSystem) {
+                db.appLimitDao().deleteApp(packageName)
+            }
+            stopActiveAppMonitoring()
             return
         }
 
@@ -643,6 +655,10 @@ class DetachmentAccessibilityService : AccessibilityService() {
 
                 val shouldUpdateUsage = (loopSeconds % 5 == 0)
                 var currentDbApp = cachedAppsMap[currentPkg] ?: app
+                if (isExcludedOrSystem(currentPkg)) {
+                    stopActiveAppMonitoring()
+                    break
+                }
                 val elapsedMins = ((now - monitoredSessionStart) / 60000L).toInt()
                 val currentDbMinutes = currentDbApp.usedTodayMinutes
                 val totalMins = maxOf(currentDbMinutes, monitoredBaseMinutes + elapsedMins)

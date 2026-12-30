@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -1310,7 +1311,7 @@ fun EditCategoriesDialog(
     var searchCategoryQuery by remember { mutableStateOf("") }
     
     val allCategoryOptions = listOf(
-        "Social", "Video", "Entertainment", "Games", "Communication",
+        "System", "Social", "Video", "Entertainment", "Games", "Communication",
         "Productivity", "Utilities", "Navigation", "Education", "Photos", "Audio"
     )
 
@@ -1359,7 +1360,7 @@ fun EditCategoriesDialog(
                             fontSize = 17.sp
                         )
                         Text(
-                            text = "Reassign category for any app",
+                            text = "Reassign category • \"System\" hides & excludes app",
                             color = EmeraldAccent,
                             fontSize = 11.5.sp,
                             lineHeight = 16.sp
@@ -1478,6 +1479,7 @@ fun EditCategoriesDialog(
                                             expanded = showDropdown,
                                             onDismissRequest = { showDropdown = false },
                                             modifier = Modifier
+                                                .heightIn(max = 320.dp)
                                                 .background(FrostedBackgroundDarker)
                                                 .border(1.dp, GlassBorderHigh, RoundedCornerShape(12.dp))
                                         ) {
@@ -1492,8 +1494,12 @@ fun EditCategoriesDialog(
                                                         ) {
                                                             Text(
                                                                 text = opt,
-                                                                color = if (isCurrent) EmeraldAccent else TextPrimary,
-                                                                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
+                                                                color = when {
+                                                                    isCurrent -> EmeraldAccent
+                                                                    opt == "System" -> CyanAccent
+                                                                    else -> TextPrimary
+                                                                },
+                                                                fontWeight = if (isCurrent || opt == "System") FontWeight.Bold else FontWeight.Normal,
                                                                 fontSize = 12.5.sp
                                                             )
                                                             if (isCurrent) {

@@ -86,6 +86,15 @@ For full device-level blocking functionality:
 
 ---
 
+### 🛡️ Excluded System & Utility Apps
+To keep essential device functions accessible, Detachment automatically excludes:
+- **Core Utilities:** Phone/Dialer, Telecom, In-Call UI, Emergency, Clock/Alarms, Calculator, Contacts, Calendar, Camera, and Settings
+- **Launchers & OS:** Detachment, home launchers, Recents, Android System, System UI, Google Play Services, System Helpers, Keyboards, Screen-time apps and non-launchable system apps.
+
+If a user-installed utility or system app is not auto-detected, open **App Limits → Edit Categories** and assign it to the **`System`** category. Apps in `System` are hidden from app lists/limits and are never blocked by overlays, schedules, or Blackout mode.
+
+---
+
 ## 📲 Screenshots 
 <div>
 <img src="screenshots/01.png" width="30%" />
